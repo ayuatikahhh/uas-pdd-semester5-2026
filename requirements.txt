@@ -1,0 +1,24 @@
+# Data
+pandas>=2.2
+numpy>=1.26
+openpyxl>=3.1
+
+# Machine learning
+# Versi scikit-learn DIKUNCI: model .pkl hanya aman dibuka dengan versi yang sama
+# saat training (notebook) dan saat deploy (Streamlit). Jangan diubah tanpa diskusi tim.
+scikit-learn==1.9.1
+joblib>=1.4
+
+# NLP Bahasa Indonesia (stopword & stemming)
+Sastrawi>=1.0.1
+
+# Visualisasi
+matplotlib>=3.8
+seaborn>=0.13
+wordcloud>=1.9
+
+# Aplikasi web
+streamlit>=1.40
+
+# Agar notebook .ipynb bisa dijalankan di VS Code
+ipykernel>=6.29
