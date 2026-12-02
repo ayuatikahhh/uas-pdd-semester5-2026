@@ -69,19 +69,25 @@ kolom tersebut.
 
 ### 3.3 Pemeriksaan dan penghapusan duplikasi
 
-Pemeriksaan duplikasi dilakukan pada data awal. Notebook menghapus baris
-duplikat menggunakan `drop_duplicates(keep="first")`. Selanjutnya, pada
-tahap preprocessing dilakukan pemeriksaan dan penghapusan judul yang
-duplikat setelah normalisasi teks (`title_clean`).
+Duplikasi ditangani dalam tiga langkah:
 
-Berdasarkan proses pembersihan yang dilakukan, sebanyak **32 baris
-duplikat dihapus** dari 15.000 baris awal sehingga tersisa **14.968
-baris**.
+1.  **Baris identik** (judul, label, dan skor sama persis) dihapus pada
+    data awal menggunakan `drop_duplicates(keep="first")`: **13 baris**.
+2.  **Judul sama dengan label berbeda.** Setelah normalisasi teks
+    (`title_clean`), ditemukan **8 judul** yang muncul lebih dari sekali
+    dengan label yang bertentangan antarsalinan, misalnya *"Panci Goreng
+    Meledak di Jerman, Satu Orang Tewas"* (satu salinan non-clickbait,
+    satu salinan clickbait). Karena labelnya tidak konsisten dan tidak
+    dapat ditentukan mana yang benar, **seluruh salinannya dihapus (17
+    baris)**, alih-alih memilih salah satu secara acak berdasarkan
+    urutan baris.
+3.  **Sisa judul duplikat berlabel sama** setelah normalisasi disimpan
+    satu saja: **10 baris** dihapus.
 
-Penghapusan dilakukan agar judul yang berulang tidak direpresentasikan
-lebih dari satu kali dalam data yang digunakan. Untuk kasus judul yang
-sama tetapi memiliki label berbeda, kasus tersebut perlu diperiksa
-secara khusus dan tidak disamakan begitu saja dengan duplikasi identik.
+Total **40 baris dihapus** dari 15.000 baris awal sehingga tersisa
+**14.960 baris**. Penghapusan 8 judul berlabel bertentangan hanya
+berdampak sekitar 0,05% dari data, tetapi membuat setiap label yang
+dipakai untuk pelatihan dapat dipertanggungjawabkan.
 
 ## 4. Exploratory Data Analysis
 
@@ -95,9 +101,9 @@ Hasil pada data setelah pembersihan:
 
   Label                 Jumlah   Persentase
   --------------- ------------ ------------
-  Non-clickbait          8.689       58,05%
-  Clickbait              6.279       41,95%
-  **Total**         **14.968**     **100%**
+  Non-clickbait          8.683       58,04%
+  Clickbait              6.277       41,96%
+  **Total**         **14.960**     **100%**
 
 Distribusi kedua kelas tidak menunjukkan ketimpangan yang ekstrem. Kelas
 non-clickbait memiliki jumlah lebih banyak daripada clickbait, tetapi
@@ -112,10 +118,15 @@ Kolom `label_score` memiliki distribusi berikut:
 
     Label score   Jumlah
   ------------- --------
-             -3    5.283
-             -1    3.406
-              1    2.968
+             -3    5.279
+             -1    3.404
+              1    2.966
               3    3.311
+
+Judul dengan skor -3 atau 3 adalah judul yang disepakati ketiga
+annotator (setara sheet *All-Agree*), berjumlah **8.590 judul**. Subset
+ini dapat diambil langsung dari file hasil dengan filter
+`label_score` bernilai -3 atau 3.
 
 Dalam data ini, skor negatif berasosiasi dengan label non-clickbait,
 sedangkan skor positif berasosiasi dengan label clickbait. Kolom
@@ -133,7 +144,7 @@ Statistik keseluruhan:
 
   Statistik           Jumlah kata
   ----------------- -------------
-  Jumlah data              14.968
+  Jumlah data              14.960
   Rata-rata                  9,81
   Standar deviasi            2,36
   Minimum                       2
@@ -169,7 +180,7 @@ Persentase kemunculan berdasarkan kelas:
   Label             has_question   has_exclam   has_quote
   --------------- -------------- ------------ -----------
   Clickbait                9,78%        4,91%       9,05%
-  Non-clickbait            0,14%        0,26%       3,46%
+  Non-clickbait            0,14%        0,26%       3,47%
 
 Fitur `has_quote` dibuat dengan regex `r'["\']'`, sehingga mendeteksi
 tanda kutip tunggal maupun ganda. Pemeriksaan ulang terhadap
@@ -282,15 +293,15 @@ Hasil pembagian:
 
   Split             Jumlah   Persentase
   ----------- ------------ ------------
-  Train             11.974          80%
-  Test               2.994          20%
-  **Total**     **14.968**     **100%**
+  Train             11.968          80%
+  Test               2.992          20%
+  **Total**     **14.960**     **100%**
 
 Proporsi target pada kedua split hampir sama:
 
   Split     Target 0 (non-clickbait)   Target 1 (clickbait)
   ------- -------------------------- ----------------------
-  Train                       58,05%                 41,95%
+  Train                       58,04%                 41,96%
   Test                        58,05%                 41,95%
 
 Parameter stratifikasi digunakan untuk mempertahankan proporsi kelas
@@ -310,15 +321,15 @@ berikut:
   -----------------------------------------------------------------------
   Pemeriksaan                         Hasil
   ----------------------------------- -----------------------------------
-  Ukuran dataset                      14.968 baris × 13 kolom
+  Ukuran dataset                      14.960 baris × 13 kolom
 
   Missing values                      0 pada seluruh kolom
 
   Duplikasi seluruh baris             0
 
-  Judul (`title`) unik                14.968
+  Judul (`title`) unik                14.960
 
-  Judul bersih (`title_clean`) unik   14.968
+  Judul bersih (`title_clean`) unik   14.960
 
   `word_count` tidak sesuai jumlah    0 baris
   token `text_no_symbol`              
@@ -326,9 +337,9 @@ berikut:
   Ketidaksesuaian `has_quote` dengan  0 baris
   regex kutip tunggal/ganda           
 
-  Train                               11.974 baris
+  Train                               11.968 baris
 
-  Test                                2.994 baris
+  Test                                2.992 baris
   -----------------------------------------------------------------------
 
 ### 8.1 Catatan duplikasi setelah normalisasi dan stemming
@@ -337,11 +348,11 @@ Walaupun tidak ditemukan duplikasi pada seluruh baris maupun pada
 `title_clean`, pemeriksaan terhadap representasi teks menemukan beberapa
 teks yang sama setelah simbol dihapus atau setelah stemming.
 
-Pada `text_no_symbol` terdapat 3 baris yang merupakan pengulangan nilai
-teks. Pada `text_stemmed` terdapat 6 kelompok teks berulang (12 baris
-dalam kelompok tersebut). Salah satu kelompok hasil stemming memiliki
-dua label berbeda, sedangkan satu kelompok teks berulang tersebar di
-train dan test.
+Pada `text_no_symbol` terdapat 3 kelompok teks berulang (6 baris), dan
+2 di antaranya tersebar di train dan test. Pada `text_stemmed` terdapat
+6 kelompok teks berulang (12 baris dalam kelompok tersebut). Salah satu
+kelompok hasil stemming memiliki dua label berbeda, dan 2 kelompok
+tersebar di train dan test.
 
 Hal ini dapat terjadi karena judul berbeda dapat menjadi sama setelah
 simbol dihapus atau kata di-stemming. Temuan ini perlu diperhatikan oleh
@@ -393,10 +404,10 @@ model dan pemilihan representasi teks dilakukan pada tahap modeling.
 ## 10. Kesimpulan
 
 Berdasarkan pemeriksaan terhadap notebook dan file
-`main_preprocessed.csv`, dataset hasil preprocessing berisi **14.968
-judul berita dan 13 kolom**, tanpa missing values dan tanpa duplikasi
-seluruh baris. Distribusi kelas terdiri atas 58,05% non-clickbait dan
-41,95% clickbait. Representasi teks, fitur panjang judul, fitur tanda
+`main_preprocessed.csv`, dataset hasil preprocessing berisi **14.960
+judul berita dan 13 kolom**, tanpa missing values, tanpa judul duplikat,
+dan tanpa judul berlabel bertentangan. Distribusi kelas terdiri atas
+58,04% non-clickbait dan 41,96% clickbait. Representasi teks, fitur panjang judul, fitur tanda
 baca, target, serta pembagian train-test telah disiapkan.
 
 Dengan demikian, dataset **dapat dilanjutkan ke tahap modeling setelah
