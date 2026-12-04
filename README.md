@@ -60,3 +60,4 @@ streamlit run app/app.py
 
 - [Panduan Kontribusi](docs/PANDUAN.md): persiapan lingkungan kerja dan alur kerja Git
 - [Rancangan Proyek](docs/RANCANGAN.md): arsitektur, pembagian tugas, dan jadwal
+- [Catatan Kontribusi](docs/KONTRIBUSI.md): siapa mengerjakan apa, beserta Pull Request-nya
