@@ -1,241 +1,182 @@
-from pathlib import Path
+"""Halaman Tentang Model: model yang dipakai aplikasi, seberapa akurat, dan perbandingannya.
+
+Isi & angka berasal dari notebook 02_klasifikasi (Anggota 2), dibaca dari:
+    models/model_info.json       -> model terpilih + hasil pada data uji
+    models/model_comparison.csv  -> hasil 5-fold cross-validation semua percobaan
+
+Susunan satu layar (tanpa scroll di laptop):
+    kiri  (7 kolom): 4 kartu metrik data uji, lalu perbandingan 3 algoritma
+    kanan (5 kolom): confusion matrix, detail model, tombol tabel lengkap
+"""
+
 import json
+from html import escape
+from pathlib import Path
 
 import pandas as pd
 import streamlit as st
-import matplotlib.pyplot as plt
 
-from sklearn.metrics import ConfusionMatrixDisplay
-from tampilan import banner
+from tampilan import banner, chip, html_statistik, kartu_pesan
 
-
-# Lokasi file model dan evaluasi
 ROOT = Path(__file__).resolve().parents[2]
 MODEL_DIR = ROOT / "models"
-
 INFO_PATH = MODEL_DIR / "model_info.json"
 COMPARISON_PATH = MODEL_DIR / "model_comparison.csv"
 
+PENJELASAN = {
+    "Naive Bayes": "Menghitung peluang dari kemunculan tiap kata.",
+    "Logistic Regression": "Memberi bobot tiap kata, lalu menjumlahkannya.",
+    "SVM": "Mencari batas pemisah terlebar antara dua kelas.",
+}
+NAMA_PANJANG = {"SVM": "Linear SVM"}
 
-# Header halaman
+
+@st.cache_data
+def muat_hasil() -> tuple[dict, pd.DataFrame]:
+    info = json.loads(INFO_PATH.read_text(encoding="utf-8"))
+    return info, pd.read_csv(COMPARISON_PATH)
+
+
+def persen(x: float, desimal: int = 1) -> str:
+    """0.7707 -> '77,1%' (gaya Indonesia)."""
+    return f"{x * 100:.{desimal}f}%".replace(".", ",")
+
+
+def angka(n: int) -> str:
+    return f"{n:,}".replace(",", ".")
+
+
+@st.dialog("Semua hasil percobaan", width="large")
+def tabel_lengkap(perbandingan: pd.DataFrame) -> None:
+    st.caption(
+        "3 algoritma x 3 versi teks x 2 dataset. Nilai rata-rata 5-fold cross-validation "
+        "pada data latih, diurutkan dari F1-score tertinggi."
+    )
+    tabel = perbandingan.rename(columns={"Fitur": "Versi teks", "Model": "Algoritma"}).copy()
+    metrik = ["Accuracy", "Precision", "Recall", "F1-Score"]
+    tabel[metrik] = tabel[metrik] * 100
+    st.dataframe(
+        tabel,
+        hide_index=True,
+        width="stretch",
+        column_config={m: st.column_config.NumberColumn(m, format="%.1f%%") for m in metrik},
+    )
+
+
+# ------------------------------------------------------------------ Tampilan
 banner(
     "Tentang Model",
-    "Informasi algoritma, performa, dan evaluasi model "
-    "klasifikasi judul berita clickbait."
+    "Tiga algoritma dibandingkan untuk mengenali judul clickbait. Berikut model yang "
+    "dipakai aplikasi dan seberapa tepat hasilnya.",
+    label_atas="Praktikum Penambangan Data · UGM",
 )
 
-
-# Memeriksa ketersediaan file
 if not INFO_PATH.exists() or not COMPARISON_PATH.exists():
-    st.warning(
-        "Hasil evaluasi model belum tersedia. "
-        "Jalankan notebook klasifikasi terlebih dahulu."
+    kartu_pesan(
+        "proses", "Hasil evaluasi belum tersedia",
+        "Jalankan notebook <code>02_klasifikasi.ipynb</code> untuk membuat "
+        "<code>models/model_info.json</code> dan <code>models/model_comparison.csv</code>.",
+        besar=True,
     )
     st.stop()
 
+info, perbandingan = muat_hasil()
+model_dipakai = info["model"]
 
-# Membaca hasil evaluasi
-with open(INFO_PATH, "r", encoding="utf-8") as file:
-    info = json.load(file)
+# Kartu metrik pada data uji
+metrik_uji = "".join([
+    html_statistik("Akurasi", persen(info["accuracy"]), f"{angka(info['testing_size'])} judul uji",
+                   gelap=True),
+    html_statistik("Precision", persen(info["precision"]), "tebakan tepat"),
+    html_statistik("Recall", persen(info["recall"]), "terdeteksi"),
+    html_statistik("F1-score", persen(info["f1_score"]), "gabungan"),
+])
 
-comparison = pd.read_csv(COMPARISON_PATH)
+# Perbandingan algoritma: versi teks terbaik tiap algoritma, per dataset
+terbaik = (
+    perbandingan.sort_values("F1-Score", ascending=False)
+    .drop_duplicates(subset=["Dataset", "Model"])
+    .set_index(["Model", "Dataset"])["F1-Score"]
+)
+urutan = (
+    terbaik.xs("Main", level="Dataset").sort_values(ascending=False).index.tolist()
+)
+baris_algo = []
+for algo in urutan:
+    label = chip("Dipakai aplikasi") if algo == model_dipakai else ""
+    batang = ""
+    for dataset, kelas in [("Main", "main"), ("All Agree", "agree")]:
+        nilai = terbaik.get((algo, dataset))
+        if nilai is None:
+            continue
+        batang += (
+            f'<div class="cb-batang"><span>{escape(dataset.replace(" ", "-"))}</span>'
+            f'<div class="cb-bar"><div class="{kelas}" style="width:{nilai * 100:.1f}%"></div></div>'
+            f"<span>{persen(nilai)}</span></div>"
+        )
+    baris_algo.append(
+        f'<div class="cb-algo"><div><div class="cb-algo-kepala"><h4>{escape(NAMA_PANJANG.get(algo, algo))}</h4>'
+        f"{label}</div><p>{escape(PENJELASAN.get(algo, ''))}</p></div><div>{batang}</div></div>"
+    )
+
+kiri_html = f"""
+<div class="cb-kolom isi-penuh">
+  <div class="cb-grid k4">{metrik_uji}</div>
+  <div class="cb-kartu cb-panel cb-tumbuh">
+    <h3>Perbandingan algoritma</h3>
+    <p>F1-score cross-validation pada data latih.</p>
+    <div class="cb-legenda"><span><i style="background:#6D4AE8"></i>Main</span>
+      <span><i style="background:#B9A6F5"></i>All-Agree (judul yang disepakati ketiga penilai)</span></div>
+    {"".join(baris_algo)}
+  </div>
+</div>
+"""
+
+# Confusion matrix pada data uji: baris = label asli, kolom = tebakan model
+(tn, fp), (fn, tp) = info["confusion_matrix"]
 
 
-# Informasi model terbaik
-st.subheader("Model Terbaik")
+def sel(n: int, total: int, benar: bool) -> str:
+    kelas = "benar" if benar else "salah"
+    return f'<div class="sel {kelas}"><b>{angka(n)}</b><small>{persen(n / total, 0)} {"benar" if benar else "salah"}</small></div>'
 
-st.success(f"Model terpilih: {info['model']}")
 
-col1, col2, col3 = st.columns(3)
-
-col1.metric("Dataset", info["dataset"])
-col2.metric("Data Training", info["training_size"])
-col3.metric("Data Testing", info["testing_size"])
-
-st.caption(
-    f"Fitur teks yang digunakan: {info['text_column']}"
+cm_html = (
+    '<div class="cb-cm"><span></span><span class="kepala">Ditebak bukan</span>'
+    '<span class="kepala">Ditebak clickbait</span>'
+    f'<span class="sisi">Asli bukan clickbait</span>{sel(tn, tn + fp, True)}{sel(fp, tn + fp, False)}'
+    f'<span class="sisi">Asli clickbait</span>{sel(fn, fn + tp, False)}{sel(tp, fn + tp, True)}</div>'
 )
 
-
-# Metrik evaluasi
-st.subheader("Performa Model")
-
-col1, col2, col3, col4 = st.columns(4)
-
-col1.metric(
-    "Accuracy",
-    f"{info['accuracy'] * 100:.2f}%"
-)
-
-col2.metric(
-    "Precision",
-    f"{info['precision'] * 100:.2f}%"
-)
-
-col3.metric(
-    "Recall",
-    f"{info['recall'] * 100:.2f}%"
-)
-
-col4.metric(
-    "F1-Score",
-    f"{info['f1_score'] * 100:.2f}%"
-)
-
-st.caption("Hasil evaluasi model terbaik pada data testing.")
-
-
-# Perbandingan model
-st.subheader("Perbandingan Algoritma")
-
-dataset = st.selectbox(
-    "Pilih Dataset",
-    ["Main", "All Agree"]
-)
-
-filtered = comparison[
-    comparison["Dataset"] == dataset
-].copy()
-
-best_comparison = (
-    filtered.sort_values("F1-Score", ascending=False)
-    .drop_duplicates(subset=["Model"])
-)
-
-chart_data = best_comparison.set_index("Model")[
-    ["Accuracy", "F1-Score"]
-] * 100
-
-st.bar_chart(
-    chart_data,
-    stack=False,
-    color=["#7954C6", "#86BCE8"],
-    height=350
-)
-
-st.caption(
-    "Hasil 5-fold cross-validation pada data training. "
-    "Setiap algoritma ditampilkan menggunakan variasi "
-    "fitur dengan F1-score tertinggi."
-)
-
-
-# Tabel evaluasi
-st.subheader("Detail Hasil Evaluasi")
-
-table = filtered.copy()
-
-metrics = [
-    "Accuracy",
-    "Precision",
-    "Recall",
-    "F1-Score"
+detail = [
+    ("Algoritma", "Linear SVM terkalibrasi"
+     if model_dipakai == "SVM" else model_dipakai),
+    ("Fitur", "TF-IDF 1-2 kata, 10.000 fitur"),
+    ("Versi teks", info["text_column"]),
+    ("Data", f"{info['dataset']}: {angka(info['training_size'])} latih, {angka(info['testing_size'])} uji"),
 ]
-
-table[metrics] = (
-    table[metrics] * 100
-).round(2)
-
-st.dataframe(
-    table,
-    hide_index=True,
-    use_container_width=True
+detail_html = "".join(
+    f'<tr><td class="pudar">{escape(k)}</td><td>{escape(v)}</td></tr>' for k, v in detail
 )
 
-st.caption("Seluruh nilai metrik ditampilkan dalam persen.")
+kanan_html = f"""
+<div class="cb-kolom isi-penuh ada-tombol">
+  <div class="cb-kartu cb-panel">
+    <h3>Confusion matrix</h3>
+    {cm_html}
+  </div>
+  <div class="cb-kartu cb-panel cb-tumbuh">
+    <h3>Model yang dipakai</h3>
+    <table class="cb-tabel">{detail_html}</table>
+    <p class="cb-catatan-kecil">Hasil cek adalah tebakan model, bukan penilaian mutlak atas isi berita.</p>
+  </div>
+</div>
+"""
 
-
-# Confusion matrix
-st.subheader("Confusion Matrix")
-
-col1, col2 = st.columns(2)
-
-with col1:
-
-    fig, ax = plt.subplots(figsize=(5, 4))
-
-    disp = ConfusionMatrixDisplay(
-        confusion_matrix=pd.DataFrame(
-            info["confusion_matrix"]
-        ).to_numpy(),
-        display_labels=[
-            "Non-clickbait",
-            "Clickbait"
-        ]
-    )
-
-    disp.plot(
-        ax=ax,
-        cmap="Purples",
-        values_format="d",
-        colorbar=False
-    )
-
-    ax.set_title(info["model"])
-    plt.tight_layout()
-
-    st.pyplot(fig)
-    plt.close(fig)
-
-with col2:
-
-    tn, fp = info["confusion_matrix"][0]
-    fn, tp = info["confusion_matrix"][1]
-
-    st.metric("True Negative", tn)
-    st.metric("False Positive", fp)
-    st.metric("False Negative", fn)
-    st.metric("True Positive", tp)
-
-
-# Informasi algoritma
-st.subheader("Algoritma yang Digunakan")
-
-with st.expander("Naive Bayes"):
-    st.write(
-        "Algoritma klasifikasi berbasis probabilitas "
-        "yang memanfaatkan kemunculan kata untuk "
-        "menentukan kelas suatu judul berita."
-    )
-
-with st.expander("Logistic Regression"):
-    st.write(
-        "Algoritma klasifikasi yang menghitung "
-        "probabilitas judul berita termasuk kelas "
-        "clickbait atau non-clickbait."
-    )
-
-with st.expander("Support Vector Machine (SVM)"):
-    st.write(
-        "Algoritma klasifikasi yang mencari batas "
-        "pemisah terbaik antara dua kelas data."
-    )
-
-with st.expander("TF-IDF"):
-    st.write(
-        "Metode ekstraksi fitur yang mengubah teks "
-        "menjadi representasi numerik berdasarkan "
-        "tingkat kepentingan kata."
-    )
-
-
-# Penyimpanan model
-st.subheader("Penyimpanan dan Integrasi Model")
-
-st.write(
-    "Model terbaik disimpan menggunakan Joblib "
-    "dalam format .pkl. Model tersebut digunakan "
-    "kembali oleh aplikasi Streamlit tanpa perlu "
-    "melakukan proses training ulang."
-)
-
-st.code(
-    'joblib.load("models/clickbait_pipeline.pkl")',
-    language="python"
-)
-
-st.info(
-    "Hasil prediksi merupakan estimasi dari model "
-    "machine learning dan bukan penentu mutlak "
-    "kebenaran suatu berita."
-)
+kiri, kanan = st.columns([7, 5], gap="small")
+with kiri:
+    st.html(kiri_html)
+with kanan:
+    st.html(kanan_html)
+    if st.button("Lihat semua hasil percobaan", icon=":material/table_view:", width="stretch"):
+        tabel_lengkap(perbandingan)
