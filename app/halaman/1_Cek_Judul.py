@@ -77,7 +77,7 @@ def _kontribusi_pipeline(pipeline, teks: str) -> dict[str, float]:
 def kata_berpengaruh(model, teks: str, kelas: int, jumlah: int = 4) -> list[str]:
     """Kata yang paling mendorong keputusan model (hanya untuk model linear).
 
-    Model SVM terkalibrasi (CalibratedClassifierCV) berisi beberapa pipeline hasil
+    Model terkalibrasi (CalibratedClassifierCV) berisi beberapa pipeline hasil
     lipatan cross-validation, jadi kontribusinya dirata-rata dari semua pipeline itu.
     Kalau bentuk model tidak mendukung, kembalikan daftar kosong.
     """
@@ -97,6 +97,24 @@ def kata_berpengaruh(model, teks: str, kelas: int, jumlah: int = 4) -> list[str]
         return []
 
 
+def ke_kata_asli(fitur: list[str], judul: str) -> list[str]:
+    """Kembalikan kata dasar hasil stemming ke kata aslinya di judul (mis. 'sarap' -> 'sarapan').
+
+    Hanya diperlukan kalau model memakai `text_stemmed`; selain itu fitur sudah kata asli.
+    """
+    if kolom_teks() != "text_stemmed":
+        return fitur
+    asli: dict[str, str] = {}
+    for kata in to_no_symbol(fix_encoding_artifacts(normalize_title(judul))).split():
+        asli.setdefault(stem_text(kata), kata)
+    hasil = []
+    for f in fitur:
+        teks = " ".join(asli.get(k, k) for k in f.split())
+        if teks not in hasil:
+            hasil.append(teks)
+    return hasil
+
+
 def prediksi(model, judul: str) -> dict:
     """Hasil: clickbait (bool), keyakinan (0-1 atau None), kata_penting (list)."""
     teks = siapkan_teks(judul)
@@ -111,7 +129,7 @@ def prediksi(model, judul: str) -> dict:
         "judul": judul,
         "clickbait": kelas == 1,
         "keyakinan": keyakinan,
-        "kata_penting": kata_berpengaruh(model, teks, kelas),
+        "kata_penting": ke_kata_asli(kata_berpengaruh(model, teks, kelas), judul),
     }
 
 
