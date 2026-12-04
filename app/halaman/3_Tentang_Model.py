@@ -22,6 +22,7 @@ ROOT = Path(__file__).resolve().parents[2]
 MODEL_DIR = ROOT / "models"
 INFO_PATH = MODEL_DIR / "model_info.json"
 COMPARISON_PATH = MODEL_DIR / "model_comparison.csv"
+TUNING_PATH = MODEL_DIR / "model_tuning.csv"         # ada kalau notebook memakai tahap tuning
 
 PENJELASAN = {
     "Naive Bayes": "Menghitung peluang dari kemunculan tiap kata.",
@@ -46,13 +47,8 @@ def angka(n: int) -> str:
     return f"{n:,}".replace(",", ".")
 
 
-@st.dialog("Semua hasil percobaan", width="large")
-def tabel_lengkap(perbandingan: pd.DataFrame) -> None:
-    st.caption(
-        "3 algoritma x 3 versi teks x 2 dataset. Nilai rata-rata 5-fold cross-validation "
-        "pada data latih, diurutkan dari F1-score tertinggi."
-    )
-    tabel = perbandingan.rename(columns={"Fitur": "Versi teks", "Model": "Algoritma"}).copy()
+def tampilkan_tabel(data: pd.DataFrame) -> None:
+    tabel = data.rename(columns={"Fitur": "Versi teks", "Model": "Algoritma"}).copy()
     metrik = ["Accuracy", "Precision", "Recall", "F1-Score"]
     tabel[metrik] = tabel[metrik] * 100
     st.dataframe(
@@ -61,6 +57,16 @@ def tabel_lengkap(perbandingan: pd.DataFrame) -> None:
         width="stretch",
         column_config={m: st.column_config.NumberColumn(m, format="%.1f%%") for m in metrik},
     )
+
+
+@st.dialog("Semua hasil percobaan", width="large")
+def tabel_lengkap(perbandingan: pd.DataFrame) -> None:
+    st.caption("Semua nilai adalah rata-rata 5-fold cross-validation pada data latih.")
+    if TUNING_PATH.exists():
+        st.markdown("**Sesudah tuning** (dataset Main, parameter terbaik tiap kombinasi)")
+        tampilkan_tabel(pd.read_csv(TUNING_PATH))
+        st.markdown("**Sebelum tuning** (parameter bawaan, 3 algoritma x 3 versi teks x 2 dataset)")
+    tampilkan_tabel(perbandingan)
 
 
 # ------------------------------------------------------------------ Tampilan
@@ -92,25 +98,35 @@ metrik_uji = "".join([
     html_statistik("F1-score", persen(info["f1_score"]), "gabungan"),
 ])
 
-# Perbandingan algoritma: versi teks terbaik tiap algoritma, per dataset
-terbaik = (
-    perbandingan.sort_values("F1-Score", ascending=False)
-    .drop_duplicates(subset=["Dataset", "Model"])
-    .set_index(["Model", "Dataset"])["F1-Score"]
-)
-urutan = (
-    terbaik.xs("Main", level="Dataset").sort_values(ascending=False).index.tolist()
-)
+# Perbandingan algoritma: F1 terbaik tiap algoritma (versi teks terbaiknya).
+# Kalau ada hasil tuning: batang "Sebelum" vs "Sesudah" tuning (dataset Main).
+# Kalau belum ada: batang dataset Main vs All-Agree dengan parameter bawaan.
+def f1_terbaik(data: pd.DataFrame) -> pd.Series:
+    return data.groupby("Model")["F1-Score"].max()
+
+
+f1_bawaan = {ds: f1_terbaik(perbandingan[perbandingan["Dataset"] == ds]) for ds in ["Main", "All Agree"]}
+if TUNING_PATH.exists():
+    seri = [("Sebelum", "agree", f1_bawaan["Main"]),
+            ("Sesudah", "main", f1_terbaik(pd.read_csv(TUNING_PATH)))]
+    keterangan = "F1-score cross-validation data latih (dataset Main), sebelum dan sesudah tuning."
+    legenda = [("#B9A6F5", "Parameter bawaan"), ("#6D4AE8", "Sesudah tuning")]
+else:
+    seri = [("Main", "main", f1_bawaan["Main"]), ("All-Agree", "agree", f1_bawaan["All Agree"])]
+    keterangan = "F1-score cross-validation data latih, parameter bawaan."
+    legenda = [("#6D4AE8", "Main"), ("#B9A6F5", "All-Agree (judul yang disepakati ketiga penilai)")]
+
+urutan = seri[-1][2].sort_values(ascending=False).index.tolist()
 baris_algo = []
 for algo in urutan:
-    label = chip("Dipakai aplikasi") if algo == model_dipakai else ""
+    label = chip("Dipakai") if algo == model_dipakai else ""
     batang = ""
-    for dataset, kelas in [("Main", "main"), ("All Agree", "agree")]:
-        nilai = terbaik.get((algo, dataset))
+    for nama, kelas, nilai_semua in seri:
+        nilai = nilai_semua.get(algo)
         if nilai is None:
             continue
         batang += (
-            f'<div class="cb-batang"><span>{escape(dataset.replace(" ", "-"))}</span>'
+            f'<div class="cb-batang"><span>{escape(nama)}</span>'
             f'<div class="cb-bar"><div class="{kelas}" style="width:{nilai * 100:.1f}%"></div></div>'
             f"<span>{persen(nilai)}</span></div>"
         )
@@ -124,9 +140,8 @@ kiri_html = f"""
   <div class="cb-grid k4">{metrik_uji}</div>
   <div class="cb-kartu cb-panel cb-tumbuh">
     <h3>Perbandingan algoritma</h3>
-    <p>F1-score cross-validation pada data latih.</p>
-    <div class="cb-legenda"><span><i style="background:#6D4AE8"></i>Main</span>
-      <span><i style="background:#B9A6F5"></i>All-Agree (judul yang disepakati ketiga penilai)</span></div>
+    <p>{keterangan}</p>
+    <div class="cb-legenda">{"".join(f'<span><i style="background:{w}"></i>{t}</span>' for w, t in legenda)}</div>
     {"".join(baris_algo)}
   </div>
 </div>
@@ -148,10 +163,13 @@ cm_html = (
     f'<span class="sisi">Asli clickbait</span>{sel(fn, fn + tp, False)}{sel(tp, fn + tp, True)}</div>'
 )
 
+params = info.get("params", {})
+nama_algo = "Linear SVM terkalibrasi" if model_dipakai == "SVM" else model_dipakai
+setelan = ", ".join(f"{k} = {v}" for k, v in params.items() if k != "max_features")
+batas = params.get("max_features", 10000)
 detail = [
-    ("Algoritma", "Linear SVM terkalibrasi"
-     if model_dipakai == "SVM" else model_dipakai),
-    ("Fitur", "TF-IDF 1-2 kata, 10.000 fitur"),
+    ("Algoritma", f"{nama_algo} ({setelan})" if setelan else nama_algo),
+    ("Fitur", "TF-IDF 1-2 kata, " + (f"{angka(batas)} fitur" if batas else "semua kata")),
     ("Versi teks", info["text_column"]),
     ("Data", f"{info['dataset']}: {angka(info['training_size'])} latih, {angka(info['testing_size'])} uji"),
 ]
