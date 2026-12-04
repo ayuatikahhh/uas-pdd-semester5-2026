@@ -317,6 +317,41 @@ _CSS = f"""
 .cb-riwayat-item .cb-persen {{ font-size: 0.75rem; font-weight: 600; color: var(--cb-teks-pudar); }}
 .cb-riwayat-kosong {{ font-size: 0.85rem; line-height: 1.5; color: var(--cb-teks-pudar); margin: 0; }}
 
+/* ---------- Kolom setinggi area isi (dipakai halaman Tentang Model) */
+.cb-kolom.isi-penuh {{ min-height: var(--cb-tinggi-isi); box-sizing: border-box; }}
+.cb-kolom.isi-penuh.ada-tombol {{ min-height: calc(var(--cb-tinggi-isi) - 3.65rem); }}
+.cb-kolom > .cb-tumbuh {{ flex: 1; }}
+.cb-grid.k4 {{ grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; }}
+
+/* ---------- Perbandingan algoritma: satu baris per algoritma, dua batang (Main & All-Agree) */
+.cb-legenda {{ display: flex; gap: 1rem; font-size: 0.78rem; font-weight: 600; color: var(--cb-teks-pudar); margin: 0 0 0.6rem; }}
+.cb-legenda i {{ display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 0.2rem; margin-right: 0.35rem; vertical-align: -0.05rem; }}
+.cb-algo {{
+    display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 1.2rem; align-items: center;
+    padding: 0.8rem 0; border-top: 1px solid #F0EDFA;
+}}
+.cb-legenda + .cb-algo {{ border-top: none; padding-top: 0.2rem; }}
+.cb-algo-kepala {{ display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.5rem; margin: 0 0 0.2rem; }}
+.cb-algo h4 {{ font-size: 0.95rem; font-weight: 700; color: var(--cb-teks); margin: 0; padding: 0; }}
+.cb-algo p {{ font-size: 0.78rem; line-height: 1.4; color: var(--cb-teks-pudar); margin: 0; }}
+.cb-batang {{ display: grid; grid-template-columns: 4.3rem 1fr 3rem; align-items: center; gap: 0.6rem; font-size: 0.78rem; margin: 0.2rem 0; }}
+.cb-batang span:first-child {{ color: var(--cb-teks-pudar); font-weight: 600; }}
+.cb-batang span:last-child {{ text-align: right; font-weight: 700; color: var(--cb-teks); }}
+.cb-batang .cb-bar {{ margin: 0; height: 0.5rem; }}
+.cb-batang .cb-bar > div.main {{ background: var(--cb-ungu); }}
+.cb-batang .cb-bar > div.agree {{ background: #B9A6F5; }}
+
+/* ---------- Confusion matrix 2x2 */
+.cb-cm {{ display: grid; grid-template-columns: 6.2rem 1fr 1fr; gap: 0.4rem; font-size: 0.78rem; }}
+.cb-cm .kepala {{ font-weight: 600; color: var(--cb-teks-pudar); text-align: center; align-self: end; }}
+.cb-cm .sisi {{ font-weight: 600; color: var(--cb-teks-pudar); align-self: center; line-height: 1.3; }}
+.cb-cm .sel {{ border-radius: 0.75rem; padding: 0.55rem 0.6rem; text-align: center; }}
+.cb-cm .sel b {{ display: block; font-size: 1.2rem; font-weight: 800; line-height: 1.2; }}
+.cb-cm .sel small {{ font-size: 0.72rem; font-weight: 600; }}
+.cb-cm .benar {{ background: var(--cb-ungu-muda); color: #4A2A8A; }}
+.cb-cm .salah {{ background: #FFF1E0; color: #C2650A; }}
+.cb-panel > p.cb-catatan-kecil {{ font-size: 0.75rem; line-height: 1.45; color: var(--cb-teks-pudar); margin: 0.75rem 0 0; }}
+
 /* ---------- Layar laptop yang pendek: lebih rapat supaya tetap muat satu layar */
 @media (max-height: 760px) and (min-width: 901px) {{
     :root {{ --cb-tinggi-isi: calc(100vh - 11.5rem); --cb-tinggi-dash: calc(100vh - 2rem); }}
@@ -338,6 +373,9 @@ _CSS = f"""
     .cb-panel .cb-berita {{ padding: 0.65rem 0.85rem; }}
     .cb-panel .cb-berita p {{ font-size: 0.85rem; margin-top: 0.35rem; }}
     .cb-baris-langkah {{ padding: 0.6rem 0; }}
+    .cb-algo {{ padding: 0.55rem 0; }}
+    .cb-cm .sel {{ padding: 0.35rem 0.5rem; }}
+    .cb-cm .sel b {{ font-size: 1.05rem; }}
 }}
 
 /* ---------- Sidebar ditutup: Streamlit memunculkan bilah atas (60px) berisi logo & tombol buka.
@@ -356,6 +394,9 @@ _CSS = f"""
     :root:has(#stSidebar[data-collapsed="true"]) .cb-banner {{ padding-top: 0.8rem; padding-bottom: 0.8rem; }}
     :root:has(#stSidebar[data-collapsed="true"]) .cb-dash,
     :root:has(#stSidebar[data-collapsed="true"]) .cb-kolom {{ gap: 0.55rem; }}
+    :root:has(#stSidebar[data-collapsed="true"]) .cb-algo {{ padding: 0.45rem 0; }}
+    :root:has(#stSidebar[data-collapsed="true"]) .cb-cm {{ gap: 0.3rem; }}
+    :root:has(#stSidebar[data-collapsed="true"]) .cb-tabel td {{ padding-top: 0.32rem; padding-bottom: 0.32rem; }}
 }}
 
 /* ---------- Layar kecil (HP / tablet): susun ke bawah */
@@ -366,6 +407,8 @@ _CSS = f"""
     [data-testid="stMainBlockContainer"] {{ padding: 1.25rem 1rem; }}
     .cb-dash > [class*="span-"] {{ grid-column: span 12; }}
     .cb-grid.k2, .cb-grid.k3 {{ grid-template-columns: minmax(0, 1fr); }}
+    .cb-grid.k4 {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }}
+    .cb-algo {{ grid-template-columns: minmax(0, 1fr); gap: 0.4rem; }}
     .cb-banner {{ padding: 1.5rem 1.25rem; }}
     .cb-banner h1 {{ font-size: 1.6rem; }}
 }}

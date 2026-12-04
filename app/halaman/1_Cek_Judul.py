@@ -5,17 +5,21 @@ riwayat scroll di dalam kotaknya sendiri, sehingga halaman muat satu layar tanpa
 Riwayat hanya disimpan selama tab browser terbuka (st.session_state), tidak ke file/database.
 """
 
+import json
 from pathlib import Path
 
 import joblib
 import numpy as np
 import streamlit as st
 
-from src.preprocessing import fix_encoding_artifacts, normalize_title, to_with_symbol
+from src.preprocessing import (
+    fix_encoding_artifacts, normalize_title, stem_text, to_no_symbol, to_with_symbol,
+)
 from tampilan import banner, kartu_hasil, kartu_pesan, kartu_riwayat
 
 ROOT = Path(__file__).resolve().parents[2]
 MODEL_PATH = ROOT / "models" / "clickbait_pipeline.pkl"
+INFO_PATH = ROOT / "models" / "model_info.json"   # dibuat notebook 02_klasifikasi
 
 CONTOH = [
     "Viral! Driver Ojol di Bekasi Antar Pesanan Makanan Pakai Sepeda",
@@ -34,34 +38,61 @@ def muat_model():
     return joblib.load(MODEL_PATH)
 
 
-def siapkan_teks(judul: str) -> str:
-    """Bersihkan judul dengan fungsi yang SAMA seperti saat model dilatih.
+@st.cache_data
+def kolom_teks() -> str:
+    """Nama kolom teks yang dipakai saat model dilatih (dari model_info.json)."""
+    try:
+        return json.loads(INFO_PATH.read_text(encoding="utf-8"))["text_column"]
+    except (OSError, KeyError, ValueError):
+        return "text_no_symbol"
 
-    PENTING: harus sama dengan kolom teks yang dipakai Anggota 2 saat training.
-    Saat ini memakai versi `text_with_symbol`. Kalau model dilatih dengan
-    `text_no_symbol` atau `text_stemmed`, ganti fungsi terakhir di bawah.
+
+def siapkan_teks(judul: str) -> str:
+    """Bersihkan judul dengan langkah yang SAMA seperti kolom teks saat model dilatih.
+
+    Urutannya mengikuti src/preprocessing.preprocess(), tapi stemming (lambat) hanya
+    dijalankan kalau model memang dilatih dengan `text_stemmed`.
     """
-    return to_with_symbol(fix_encoding_artifacts(normalize_title(judul)))
+    bersih = fix_encoding_artifacts(normalize_title(judul))
+    kolom = kolom_teks()
+    if kolom == "text_with_symbol":
+        return to_with_symbol(bersih)
+    if kolom == "text_stemmed":
+        return stem_text(to_no_symbol(bersih))
+    return to_no_symbol(bersih)
+
+
+def _kontribusi_pipeline(pipeline, teks: str) -> dict[str, float]:
+    """Kontribusi tiap kata ke arah clickbait = nilai TF-IDF x bobot model linear."""
+    vektorizer, klasifikasi = pipeline[:-1], pipeline[-1]
+    bobot = getattr(klasifikasi, "coef_", None)
+    if bobot is None:
+        return {}
+    x = vektorizer.transform([teks]).toarray().ravel()
+    nilai = x * np.asarray(bobot).ravel()
+    nama = vektorizer[-1].get_feature_names_out()
+    return {nama[i]: nilai[i] for i in np.flatnonzero(nilai)}
 
 
 def kata_berpengaruh(model, teks: str, kelas: int, jumlah: int = 4) -> list[str]:
     """Kata yang paling mendorong keputusan model (hanya untuk model linear).
 
-    Kontribusi tiap kata = nilai TF-IDF kata itu x bobot model. Kalau bentuk model
-    tidak mendukung (mis. bukan Pipeline linear), kembalikan daftar kosong.
+    Model SVM terkalibrasi (CalibratedClassifierCV) berisi beberapa pipeline hasil
+    lipatan cross-validation, jadi kontribusinya dirata-rata dari semua pipeline itu.
+    Kalau bentuk model tidak mendukung, kembalikan daftar kosong.
     """
     try:
-        vektorizer, klasifikasi = model[:-1], model[-1]
-        bobot = getattr(klasifikasi, "coef_", None)
-        if bobot is None:
-            return []
-        x = vektorizer.transform([teks]).toarray().ravel()
-        kontribusi = x * np.asarray(bobot).ravel()
-        if kelas == 0:
-            kontribusi = -kontribusi
-        nama = vektorizer[-1].get_feature_names_out()
-        urutan = np.argsort(kontribusi)[::-1]
-        return [nama[i] for i in urutan[:jumlah] if kontribusi[i] > 0]
+        if hasattr(model, "calibrated_classifiers_"):
+            daftar = [c.estimator for c in model.calibrated_classifiers_]
+        else:
+            daftar = [model]
+        total: dict[str, float] = {}
+        for pipeline in daftar:
+            for kata, nilai in _kontribusi_pipeline(pipeline, teks).items():
+                total[kata] = total.get(kata, 0.0) + nilai / len(daftar)
+        arah = 1 if kelas == 1 else -1
+        urutan = sorted(total, key=lambda k: arah * total[k], reverse=True)
+        return [k for k in urutan[:jumlah] if arah * total[k] > 0]
     except Exception:  # bentuk model tidak terduga: cukup lewati bagian ini
         return []
 
