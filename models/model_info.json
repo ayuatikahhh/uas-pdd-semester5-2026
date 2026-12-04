@@ -1,0 +1,21 @@
+{
+    "model": "SVM",
+    "dataset": "Main",
+    "text_column": "text_no_symbol",
+    "accuracy": 0.7707219251336899,
+    "precision": 0.7942088934850051,
+    "recall": 0.6119521912350597,
+    "f1_score": 0.6912691269126913,
+    "confusion_matrix": [
+        [
+            1538,
+            199
+        ],
+        [
+            487,
+            768
+        ]
+    ],
+    "training_size": 11968,
+    "testing_size": 2992
+}
