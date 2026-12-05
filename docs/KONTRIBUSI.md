@@ -42,6 +42,7 @@ Kembali ke [README](../README.md).
 | [#3](https://github.com/ayuatikahhh/uas-pdd-semester5-2026/pull/3) | 2 Des 2026 | Aplikasi Streamlit: tema, logo, menu (`app/app.py`), design system (`app/tampilan.py`), halaman Beranda dan Cek Judul |
 | [#5](https://github.com/ayuatikahhh/uas-pdd-semester5-2026/pull/5) | 4 Des 2026 | Integrasi model klasifikasi ke Cek Judul, tampilan Tentang Model satu layar |
 | [#11](https://github.com/ayuatikahhh/uas-pdd-semester5-2026/pull/11) | 5 Des 2026 | Integrasi dua model dalam satu alur: Cek Judul menjalankan model klasifikasi dan model topik sekaligus dari satu input (`app/topik.py` dipakai bersama), riwayat mencatat topik, tombol menuju Analisis Topik; teks Beranda dan README disesuaikan |
+| [#12](https://github.com/ayuatikahhh/uas-pdd-semester5-2026/pull/12) | 5 Des 2026 | Perapian UI: semua spasi (padding, margin, gap) diseragamkan ke grid 4 px (2 px untuk jarak sangat kecil) dan skalanya dicatat di `app/tampilan.py`; kolom tabel kanan disejajarkan; baris topik setinggi 32 px; teks konteks topik di Cek Judul dipersingkat |
 
 ## Perbaikan & lanjutan atas pekerjaan anggota lain
 
