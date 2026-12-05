@@ -165,11 +165,14 @@ cm_html = (
 
 params = info.get("params", {})
 nama_algo = "Linear SVM terkalibrasi" if model_dipakai == "SVM" else model_dipakai
-setelan = ", ".join(f"{k} = {v}" for k, v in params.items() if k != "max_features")
+setelan = ", ".join(f"{k} = {v}" for k, v in params.items() if k not in ("max_features", "token"))
 batas = params.get("max_features", 10000)
+pakai_tanda_baca = "tanda baca" in str(params.get("token", ""))
 detail = [
     ("Algoritma", f"{nama_algo} ({setelan})" if setelan else nama_algo),
-    ("Fitur", "TF-IDF 1-2 kata, " + (f"{angka(batas)} fitur" if batas else "semua kata")),
+    ("Fitur", "TF-IDF 1-2 kata"
+     + (" + tanda baca (? ! \" ')" if pakai_tanda_baca else "")
+     + ", " + (f"{angka(batas)} fitur" if batas else "semua kata")),
     ("Versi teks", info["text_column"]),
     ("Data", f"{info['dataset']}: {angka(info['training_size'])} latih, {angka(info['testing_size'])} uji"),
 ]

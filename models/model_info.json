@@ -1,24 +1,25 @@
 {
     "model": "Logistic Regression",
     "dataset": "Main",
-    "text_column": "text_stemmed",
+    "text_column": "text_with_symbol",
     "params": {
-        "C": 10,
-        "max_features": null
+        "C": 30,
+        "max_features": null,
+        "token": "kata + tanda baca"
     },
-    "cv_f1_score": 0.7204992783970718,
-    "accuracy": 0.7810828877005348,
-    "precision": 0.7617801047120419,
-    "recall": 0.6956175298804781,
-    "f1_score": 0.7271970012494794,
+    "cv_f1_score": 0.7427626693714589,
+    "accuracy": 0.7927807486631016,
+    "precision": 0.7706734867860188,
+    "recall": 0.7203187250996016,
+    "f1_score": 0.7446457990115322,
     "confusion_matrix": [
         [
-            1464,
-            273
+            1468,
+            269
         ],
         [
-            382,
-            873
+            351,
+            904
         ]
     ],
     "training_size": 11968,
