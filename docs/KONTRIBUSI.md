@@ -11,7 +11,7 @@ Kembali ke [README](../README.md).
 |---|---|---|
 | Mutia Umniati Z | A1 - Data & Preprocessing | `ttiauzm` (commit juga tercatat atas nama "Mutia Umniati Z") |
 | Safira Dwita Ramadhani | A2 - Model Klasifikasi | `safiradrmd` |
-| Rizky Maulidia Salsabilla | A3 - Clustering | _menyusul_ |
+| Rizky Maulidia Salsabilla | A3 - Clustering | `Ririssmaulidia` |
 | Ayu Atikah | A4 - Aplikasi & Deployment, pemilik repo | `ayuatikahhh` |
 
 ## Kontribusi per anggota
@@ -32,7 +32,7 @@ Kembali ke [README](../README.md).
 
 | PR | Tanggal | Isi |
 |---|---|---|
-| _menyusul_ | | Notebook clustering K-Means, `models/kmeans.pkl`, halaman Analisis Topik |
+| [#8](https://github.com/ayuatikahhh/uas-pdd-semester5-2026/pull/8) | 5 Des 2026 | Notebook clustering K-Means (`notebooks/03_clustering.ipynb`) dengan stopword Sastrawi dan pemberian nama topik, model `models/kmeans.pkl`, ringkasan `cluster_info.json` & `cluster_summary.csv`, halaman Analisis Topik (`app/halaman/2_Analisis_Topik.py`) |
 
 ### A4 - Ayu: Aplikasi & Deployment
 
@@ -53,6 +53,7 @@ supaya jelas apa yang asli dan apa yang ditambahkan kemudian.
 | [#5](https://github.com/ayuatikahhh/uas-pdd-semester5-2026/pull/5) | Ayu | A2 (Safira) | Tampilan halaman Tentang Model disamakan dengan desain aplikasi dan dibuat muat satu layar. Isi dan angka tetap dari notebook Safira. |
 | [#6](https://github.com/ayuatikahhh/uas-pdd-semester5-2026/pull/6) | Ayu | A2 (Safira) | Menambahkan tahap tuning hyperparameter (GridSearchCV) di notebook klasifikasi. Model terpilih berganti dari SVM ke Logistic Regression (C=10, text_stemmed); akurasi data uji 77,1% menjadi 78,1%, F1 69,1% menjadi 72,7%. Bagian perbandingan awal milik Safira tetap ada. |
 | [#9](https://github.com/ayuatikahhh/uas-pdd-semester5-2026/pull/9) | Ayu | A2 (Safira) | Tanda baca (`? ! " '`) ikut dijadikan fitur TF-IDF. Sebelumnya pengaturan bawaan `TfidfVectorizer` selalu membuang tanda baca, padahal EDA menunjukkan tanda tanya muncul di 9,78% judul clickbait dan hanya 0,14% judul non-clickbait. Pola token ini dipilih lewat GridSearchCV di data latih. Model terpilih menjadi Logistic Regression (C=30, text_with_symbol); akurasi data uji 78,1% menjadi 79,3%, F1 72,7% menjadi 74,5%. |
+| [#10](https://github.com/ayuatikahhh/uas-pdd-semester5-2026/pull/10) | Ayu | A3 (Rizky) | Clustering diperbaiki karena hasil awal tidak membentuk topik (silhouette 0,007 dan 81% judul masuk satu cluster; judul berkumpul berdasarkan satu kata seperti "indonesia" atau "2019"). Angka dan kata umum dibuang dari fitur, ditambahkan TruncatedSVD (50 komponen) + Normalizer sebelum K-Means, k dipilih dari grafik elbow & silhouette (k = 9), contoh judul diambil yang paling dekat ke pusat cluster, dan ditambahkan peta topik (t-SNE). Hasil: silhouette 0,091, cluster terbesar 32%. Halaman Analisis Topik disesuaikan agar muat satu layar dengan 9 topik. |
 
 ## Cara memperbarui file ini
 
