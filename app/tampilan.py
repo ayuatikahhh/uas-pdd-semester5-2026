@@ -24,6 +24,12 @@ pakai container dengan key yang diawali "kartu":
         st.text_input(...)
 
 Aturan: jangan pakai emoji. Ikon hanya dari IKON di bawah (ikon garis/outline).
+
+Skala spasi (padding, margin, gap) memakai grid 4 px. Pakai HANYA nilai berikut:
+    2px = 0.125rem  (jarak sangat kecil, mis. antar-baris teks kecil)
+    4px = 0.25rem   8px = 0.5rem   12px = 0.75rem   16px = 1rem
+    20px = 1.25rem  24px = 1.5rem  32px = 2rem      (kelipatan 4 px lainnya bila perlu)
+Jangan memakai nilai seperti 0.35rem atau 0.9rem: jaraknya jadi tidak seragam antar-kartu.
 """
 
 import base64
@@ -110,7 +116,7 @@ _CSS = f"""
     min-height: 44px;
     display: flex;
     align-items: center;
-    padding-left: 0.85rem;
+    padding-left: 0.75rem;
     margin-bottom: 0.25rem;
 }}
 
@@ -121,7 +127,7 @@ _CSS = f"""
 
 /* ---------- Dashboard dua area (kiri lebar, kanan sempit), panel terakhir memanjang */
 .cb-dash.penuh {{ min-height: var(--cb-tinggi-dash); align-items: stretch; grid-template-rows: auto 1fr; }}
-.cb-kolom {{ display: flex; flex-direction: column; gap: 0.9rem; min-height: 100%; }}
+.cb-kolom {{ display: flex; flex-direction: column; gap: 1rem; min-height: 100%; }}
 .cb-dash .cb-kolom > * {{ height: auto; }}
 .cb-dash .cb-kolom > .cb-tumbuh {{ flex: 1; }}
 
@@ -129,12 +135,13 @@ _CSS = f"""
 .cb-tabel {{ width: 100%; border-collapse: collapse; font-size: 0.85rem; }}
 .cb-tabel th {{
     text-align: left; font-size: 0.75rem; font-weight: 700; color: var(--cb-teks-pudar);
-    padding: 0 0 0.45rem; border-bottom: 1px solid #F0EDFA;
+    padding: 0 0 0.5rem; border-bottom: 1px solid #F0EDFA;
 }}
-.cb-tabel td {{ padding: 0.55rem 0.5rem 0.55rem 0; border-bottom: 1px solid #F0EDFA; vertical-align: top; color: var(--cb-teks); line-height: 1.4; }}
+.cb-tabel td {{ padding: 0.5rem 0.5rem 0.5rem 0; border-bottom: 1px solid #F0EDFA; vertical-align: top; color: var(--cb-teks); line-height: 1.4; }}
 .cb-tabel tr:last-child td {{ border-bottom: none; padding-bottom: 0; }}
 .cb-tabel td.pudar {{ color: var(--cb-teks-pudar); white-space: nowrap; width: 1%; }}
 .cb-tabel td.kanan {{ text-align: right; }}
+.cb-tabel td:last-child, .cb-tabel th:last-child {{ padding-right: 0; }}
 .cb-tabel .nim {{ display: block; font-size: 0.75rem; color: var(--cb-teks-pudar); }}
 .cb-tabel a {{ color: var(--cb-ungu); font-weight: 600; text-decoration: none; }}
 
@@ -175,9 +182,9 @@ _CSS = f"""
     letter-spacing: 0.08em;
     text-transform: uppercase;
     background: rgba(255, 255, 255, 0.14);
-    padding: 0.3rem 0.75rem;
+    padding: 0.25rem 0.75rem;
     border-radius: 999px;
-    margin: 0 0 0.8rem;
+    margin: 0 0 0.75rem;
 }}
 .cb-banner h1 {{
     color: #FFFFFF;
@@ -193,11 +200,11 @@ _CSS = f"""
 .cb-banner.ringkas p {{ font-size: 0.92rem; }}
 
 /* ---------- Grid */
-.cb-grid {{ display: grid; gap: 0.9rem; margin: 0.25rem 0 0.5rem; }}
+.cb-grid {{ display: grid; gap: 1rem; margin: 0.25rem 0 0.5rem; }}
 .cb-grid.k2 {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }}
 .cb-grid.k3 {{ grid-template-columns: repeat(3, minmax(0, 1fr)); }}
 
-.cb-dash {{ display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0.9rem; }}
+.cb-dash {{ display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1rem; }}
 .cb-dash > .span-4  {{ grid-column: span 4; }}
 .cb-dash > .span-5  {{ grid-column: span 5; }}
 .cb-dash > .span-7  {{ grid-column: span 7; }}
@@ -205,14 +212,14 @@ _CSS = f"""
 .cb-dash > .span-12 {{ grid-column: span 12; }}
 
 /* ---------- Panel (kartu besar berjudul) */
-.cb-panel {{ padding: 1.2rem 1.3rem; height: 100%; box-sizing: border-box; }}
-.cb-panel h3 {{ font-size: 1.05rem; font-weight: 700; color: var(--cb-teks); margin: 0 0 0.2rem; padding: 0; }}
-.cb-panel > p {{ font-size: 0.85rem; line-height: 1.5; color: var(--cb-teks-pudar); margin: 0 0 0.9rem; }}
+.cb-panel {{ padding: 1.25rem 1.25rem; height: 100%; box-sizing: border-box; }}
+.cb-panel h3 {{ font-size: 1.05rem; font-weight: 700; color: var(--cb-teks); margin: 0 0 0.25rem; padding: 0; }}
+.cb-panel > p {{ font-size: 0.85rem; line-height: 1.5; color: var(--cb-teks-pudar); margin: 0 0 1rem; }}
 
 /* ---------- Kartu statistik */
-.cb-stat {{ padding: 1.1rem 1.2rem; height: 100%; box-sizing: border-box; }}
-.cb-stat .cb-stat-label {{ font-size: 0.85rem; font-weight: 600; color: var(--cb-teks-pudar); margin: 0 0 0.35rem; }}
-.cb-stat .cb-stat-nilai {{ font-size: 1.75rem; font-weight: 800; color: var(--cb-teks); margin: 0 0 0.6rem; line-height: 1.15; }}
+.cb-stat {{ padding: 1rem 1.25rem; height: 100%; box-sizing: border-box; }}
+.cb-stat .cb-stat-label {{ font-size: 0.85rem; font-weight: 600; color: var(--cb-teks-pudar); margin: 0 0 0.25rem; }}
+.cb-stat .cb-stat-nilai {{ font-size: 1.75rem; font-weight: 800; color: var(--cb-teks); margin: 0 0 0.5rem; line-height: 1.15; }}
 .cb-stat .cb-stat-catatan {{ font-size: 0.78rem; color: var(--cb-teks-pudar); margin: 0; }}
 .cb-stat.gelap {{ background: linear-gradient(150deg, var(--cb-aubergine), #3D2468); border-color: transparent; }}
 .cb-stat.gelap .cb-stat-label, .cb-stat.gelap .cb-stat-catatan {{ color: rgba(255, 255, 255, 0.7); }}
@@ -223,9 +230,9 @@ _CSS = f"""
     display: inline-block;
     font-size: 0.72rem;
     font-weight: 700;
-    padding: 0.22rem 0.6rem;
+    padding: 0.25rem 0.5rem;
     border-radius: 999px;
-    margin-right: 0.35rem;
+    margin-right: 0.25rem;
 }}
 .cb-chip.oranye {{ background: #FFF1E0; color: #C2650A; }}
 .cb-chip.hijau  {{ background: #E3F6E8; color: #23843F; }}
@@ -233,13 +240,13 @@ _CSS = f"""
 .cb-stat.gelap .cb-chip {{ background: rgba(255, 255, 255, 0.14); color: #FFFFFF; }}
 
 /* ---------- Kartu judul berita */
-.cb-berita {{ padding: 1rem 1.1rem; }}
+.cb-berita {{ padding: 1rem 1rem; }}
 .cb-berita p {{ font-size: 0.95rem; font-weight: 600; line-height: 1.45; color: var(--cb-teks); margin: 0.5rem 0 0; }}
-.cb-panel .cb-berita {{ background: #FAF9FE; border: 1px solid #F0EDFA; border-radius: 0.9rem; padding: 0.85rem 1rem; }}
+.cb-panel .cb-berita {{ background: #FAF9FE; border: 1px solid #F0EDFA; border-radius: 0.9rem; padding: 0.75rem 1rem; }}
 .cb-panel .cb-berita p {{ font-size: 0.9rem; }}
 
 /* ---------- Kartu langkah */
-.cb-langkah {{ padding: 1.1rem 1.2rem; }}
+.cb-langkah {{ padding: 1rem 1.25rem; }}
 .cb-ikon {{
     width: 2.6rem; height: 2.6rem; flex: none;
     display: flex; align-items: center; justify-content: center;
@@ -247,21 +254,21 @@ _CSS = f"""
     border-radius: 0.9rem;
     margin-bottom: 0.75rem;
 }}
-.cb-langkah h4 {{ font-size: 1rem; font-weight: 700; color: var(--cb-teks); margin: 0 0 0.3rem; padding: 0; }}
+.cb-langkah h4 {{ font-size: 1rem; font-weight: 700; color: var(--cb-teks); margin: 0 0 0.25rem; padding: 0; }}
 .cb-langkah p {{ font-size: 0.86rem; line-height: 1.5; color: var(--cb-teks-pudar); margin: 0; }}
 
 /* ---------- Baris langkah (versi ringkas di dalam panel) */
-.cb-baris-langkah {{ display: flex; gap: 0.9rem; align-items: flex-start; padding: 0.8rem 0; border-top: 1px solid #F0EDFA; }}
-.cb-baris-langkah:first-of-type {{ border-top: none; padding-top: 0.2rem; }}
+.cb-baris-langkah {{ display: flex; gap: 1rem; align-items: flex-start; padding: 0.75rem 0; border-top: 1px solid #F0EDFA; }}
+.cb-baris-langkah:first-of-type {{ border-top: none; padding-top: 0.25rem; }}
 .cb-baris-langkah .cb-ikon {{ margin: 0; }}
-.cb-baris-langkah h4 {{ font-size: 0.95rem; font-weight: 700; color: var(--cb-teks); margin: 0.1rem 0 0.2rem; padding: 0; }}
+.cb-baris-langkah h4 {{ font-size: 0.95rem; font-weight: 700; color: var(--cb-teks); margin: 0.125rem 0 0.25rem; padding: 0; }}
 .cb-baris-langkah p {{ font-size: 0.84rem; line-height: 1.45; color: var(--cb-teks-pudar); margin: 0; }}
 
 /* ---------- Kartu hasil prediksi */
-.cb-hasil {{ padding: 1.4rem 1.5rem; border-width: 1.5px; }}
+.cb-hasil {{ padding: 1.5rem 1.5rem; border-width: 1.5px; }}
 .cb-hasil.oranye {{ border-color: #F5C89A; }}
 .cb-hasil.hijau  {{ border-color: #A8DDB5; }}
-.cb-hasil-atas {{ display: flex; align-items: center; gap: 0.9rem; margin-bottom: 1.1rem; }}
+.cb-hasil-atas {{ display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }}
 .cb-hasil-ikon {{
     width: 3rem; height: 3rem; flex: none;
     display: flex; align-items: center; justify-content: center;
@@ -275,53 +282,53 @@ _CSS = f"""
 .cb-hasil.hijau  .cb-hasil-label {{ color: #23843F; }}
 .cb-hasil-judul {{
     font-size: 0.95rem; line-height: 1.5; color: var(--cb-teks);
-    background: #FAF9FE; border-radius: 0.75rem; padding: 0.7rem 0.9rem; margin: 0 0 1.1rem;
+    background: #FAF9FE; border-radius: 0.75rem; padding: 0.75rem 1rem; margin: 0 0 1rem;
 }}
-.cb-baris {{ display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 600; color: var(--cb-teks); margin: 0 0 0.4rem; }}
-.cb-bar {{ height: 0.55rem; background: #F0EEF7; border-radius: 999px; overflow: hidden; margin-bottom: 1.1rem; }}
+.cb-baris {{ display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 600; color: var(--cb-teks); margin: 0 0 0.5rem; }}
+.cb-bar {{ height: 0.55rem; background: #F0EEF7; border-radius: 999px; overflow: hidden; margin-bottom: 1rem; }}
 .cb-bar > div {{ height: 100%; border-radius: 999px; }}
 .cb-hasil.oranye .cb-bar > div {{ background: #F08C2E; }}
 .cb-hasil.hijau  .cb-bar > div {{ background: #37B24D; }}
-.cb-hasil-sub {{ font-size: 0.8rem; font-weight: 600; color: var(--cb-teks-pudar); margin: 0 0 0.45rem; }}
-.cb-hasil .cb-chip {{ margin-bottom: 0.35rem; }}
+.cb-hasil-sub {{ font-size: 0.8rem; font-weight: 600; color: var(--cb-teks-pudar); margin: 0 0 0.5rem; }}
+.cb-hasil .cb-chip {{ margin-bottom: 0.25rem; }}
 .cb-isi-penuh.ada-tombol {{ min-height: calc(var(--cb-tinggi-isi) - 3.65rem); }}
 /* Bagian topik di kartu hasil: hasil model clustering untuk judul yang sama */
-.cb-hasil-topik {{ border-top: 1px solid #F0EDFA; margin-top: 0.75rem; padding-top: 0.85rem; }}
-.cb-hasil-topik .nama {{ font-size: 1.05rem; font-weight: 800; color: #2A1748; margin: 0 0 0.3rem; }}
+.cb-hasil-topik {{ border-top: 1px solid #F0EDFA; margin-top: 0.75rem; padding-top: 0.75rem; }}
+.cb-hasil-topik .nama {{ font-size: 1.05rem; font-weight: 800; color: #2A1748; margin: 0 0 0.25rem; }}
 .cb-hasil-topik .konteks {{ font-size: 0.82rem; line-height: 1.45; color: var(--cb-teks-pudar); margin: 0; }}
 .cb-hasil-topik .konteks b {{ color: var(--cb-teks); }}
 
 /* ---------- Kartu pesan (keadaan kosong / model belum ada) */
-.cb-pesan {{ display: flex; gap: 0.9rem; align-items: flex-start; padding: 1.1rem 1.2rem; }}
+.cb-pesan {{ display: flex; gap: 1rem; align-items: flex-start; padding: 1rem 1.25rem; }}
 .cb-pesan .cb-ikon {{ margin: 0; }}
 .cb-pesan h4 {{ font-size: 1rem; font-weight: 700; color: var(--cb-teks); margin: 0 0 0.25rem; padding: 0; }}
 .cb-pesan p {{ font-size: 0.88rem; line-height: 1.5; color: var(--cb-teks-pudar); margin: 0; }}
-.cb-pesan code {{ font-size: 0.8rem; background: var(--cb-ungu-muda); color: var(--cb-ungu); padding: 0.1rem 0.35rem; border-radius: 0.35rem; }}
+.cb-pesan code {{ font-size: 0.8rem; background: var(--cb-ungu-muda); color: var(--cb-ungu); padding: 0.125rem 0.25rem; border-radius: 0.35rem; }}
 .cb-pesan.besar {{ flex-direction: column; align-items: center; text-align: center; justify-content: center; padding: 2rem; }}
 
 /* ---------- Kotak info di bawah sidebar */
-.cb-sidebar-info {{ background: #F5F3FF; border-radius: 1rem; padding: 0.9rem 1rem; }}
-.cb-sidebar-info h4 {{ font-size: 0.85rem; font-weight: 700; color: var(--cb-teks); margin: 0 0 0.2rem; padding: 0; }}
+.cb-sidebar-info {{ background: #F5F3FF; border-radius: 1rem; padding: 1rem 1rem; }}
+.cb-sidebar-info h4 {{ font-size: 0.85rem; font-weight: 700; color: var(--cb-teks); margin: 0 0 0.25rem; padding: 0; }}
 .cb-sidebar-info p {{ font-size: 0.78rem; line-height: 1.45; color: var(--cb-teks-pudar); margin: 0; }}
 
 /* ---------- Riwayat pengecekan: kartu setinggi layar, daftarnya scroll sendiri */
 .cb-riwayat {{
     display: flex; flex-direction: column; box-sizing: border-box;
-    padding: 1.1rem 1.2rem;
+    padding: 1rem 1.25rem;
     height: var(--cb-tinggi-isi);
 }}
 .cb-riwayat.ada-tombol {{ height: calc(var(--cb-tinggi-isi) - 3.65rem); }}
-.cb-riwayat-kepala {{ display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.6rem; }}
+.cb-riwayat-kepala {{ display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; }}
 .cb-riwayat-kepala h3 {{ font-size: 1rem; font-weight: 700; color: var(--cb-teks); margin: 0; padding: 0; }}
-.cb-riwayat-daftar {{ flex: 1; min-height: 0; overflow-y: auto; margin-right: -0.4rem; padding-right: 0.4rem; }}
-.cb-riwayat-item {{ padding: 0.65rem 0; border-top: 1px solid #F0EDFA; }}
-.cb-riwayat-item:first-child {{ border-top: none; padding-top: 0.1rem; }}
+.cb-riwayat-daftar {{ flex: 1; min-height: 0; overflow-y: auto; margin-right: -0.5rem; padding-right: 0.5rem; }}
+.cb-riwayat-item {{ padding: 0.75rem 0; border-top: 1px solid #F0EDFA; }}
+.cb-riwayat-item:first-child {{ border-top: none; padding-top: 0.125rem; }}
 .cb-riwayat-item p {{
-    font-size: 0.85rem; font-weight: 600; line-height: 1.4; color: var(--cb-teks); margin: 0.35rem 0 0;
+    font-size: 0.85rem; font-weight: 600; line-height: 1.4; color: var(--cb-teks); margin: 0.25rem 0 0;
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }}
 .cb-riwayat-item .cb-persen {{ font-size: 0.75rem; font-weight: 600; color: var(--cb-teks-pudar); }}
-.cb-riwayat-item .cb-topik {{ font-size: 0.74rem; font-weight: 600; color: var(--cb-ungu); margin: 0.15rem 0 0; }}
+.cb-riwayat-item .cb-topik {{ font-size: 0.74rem; font-weight: 600; color: var(--cb-ungu); margin: 0.125rem 0 0; }}
 .cb-riwayat-kosong {{ font-size: 0.85rem; line-height: 1.5; color: var(--cb-teks-pudar); margin: 0; }}
 
 /* ---------- Kolom setinggi area isi (dipakai halaman Tentang Model) */
@@ -331,17 +338,17 @@ _CSS = f"""
 .cb-grid.k4 {{ grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; }}
 
 /* ---------- Perbandingan algoritma: satu baris per algoritma, dua batang (Main & All-Agree) */
-.cb-legenda {{ display: flex; gap: 1rem; font-size: 0.78rem; font-weight: 600; color: var(--cb-teks-pudar); margin: 0 0 0.6rem; }}
-.cb-legenda i {{ display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 0.2rem; margin-right: 0.35rem; vertical-align: -0.05rem; }}
+.cb-legenda {{ display: flex; gap: 1rem; font-size: 0.78rem; font-weight: 600; color: var(--cb-teks-pudar); margin: 0 0 0.5rem; }}
+.cb-legenda i {{ display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 0.2rem; margin-right: 0.25rem; vertical-align: -0.05rem; }}
 .cb-algo {{
-    display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 1.2rem; align-items: center;
-    padding: 0.8rem 0; border-top: 1px solid #F0EDFA;
+    display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 1.25rem; align-items: center;
+    padding: 0.75rem 0; border-top: 1px solid #F0EDFA;
 }}
-.cb-legenda + .cb-algo {{ border-top: none; padding-top: 0.2rem; }}
-.cb-algo-kepala {{ display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.5rem; margin: 0 0 0.2rem; }}
+.cb-legenda + .cb-algo {{ border-top: none; padding-top: 0.25rem; }}
+.cb-algo-kepala {{ display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; margin: 0 0 0.25rem; }}
 .cb-algo h4 {{ font-size: 0.95rem; font-weight: 700; color: var(--cb-teks); margin: 0; padding: 0; }}
 .cb-algo p {{ font-size: 0.78rem; line-height: 1.4; color: var(--cb-teks-pudar); margin: 0; }}
-.cb-batang {{ display: grid; grid-template-columns: 4.3rem 1fr 3rem; align-items: center; gap: 0.6rem; font-size: 0.78rem; margin: 0.2rem 0; }}
+.cb-batang {{ display: grid; grid-template-columns: 4.3rem 1fr 3rem; align-items: center; gap: 0.5rem; font-size: 0.78rem; margin: 0.25rem 0; }}
 .cb-batang span:first-child {{ color: var(--cb-teks-pudar); font-weight: 600; }}
 .cb-batang span:last-child {{ text-align: right; font-weight: 700; color: var(--cb-teks); }}
 .cb-batang .cb-bar {{ margin: 0; height: 0.5rem; }}
@@ -349,10 +356,10 @@ _CSS = f"""
 .cb-batang .cb-bar > div.agree {{ background: #B9A6F5; }}
 
 /* ---------- Confusion matrix 2x2 */
-.cb-cm {{ display: grid; grid-template-columns: 6.2rem 1fr 1fr; gap: 0.4rem; font-size: 0.78rem; }}
+.cb-cm {{ display: grid; grid-template-columns: 6.2rem 1fr 1fr; gap: 0.5rem; font-size: 0.78rem; }}
 .cb-cm .kepala {{ font-weight: 600; color: var(--cb-teks-pudar); text-align: center; align-self: end; }}
 .cb-cm .sisi {{ font-weight: 600; color: var(--cb-teks-pudar); align-self: center; line-height: 1.3; }}
-.cb-cm .sel {{ border-radius: 0.75rem; padding: 0.55rem 0.6rem; text-align: center; }}
+.cb-cm .sel {{ border-radius: 0.75rem; padding: 0.5rem 0.5rem; text-align: center; }}
 .cb-cm .sel b {{ display: block; font-size: 1.2rem; font-weight: 800; line-height: 1.2; }}
 .cb-cm .sel small {{ font-size: 0.72rem; font-weight: 600; }}
 .cb-cm .benar {{ background: var(--cb-ungu-muda); color: #4A2A8A; }}
@@ -363,25 +370,25 @@ _CSS = f"""
 @media (max-height: 760px) and (min-width: 901px) {{
     :root {{ --cb-tinggi-isi: calc(100vh - 11.5rem); --cb-tinggi-dash: calc(100vh - 2rem); }}
     [data-testid="stMainBlockContainer"] {{ padding: 1rem 2rem 0.75rem; }}
-    .cb-kolom {{ gap: 0.7rem; }}
+    .cb-kolom {{ gap: 0.75rem; }}
     .st-key-kartu_input textarea {{ height: 92px !important; min-height: 92px !important; }}
-    .cb-tabel td {{ padding-top: 0.4rem; padding-bottom: 0.4rem; }}
-    .cb-dash, .cb-grid {{ gap: 0.7rem; }}
-    .cb-banner {{ padding: 1.2rem 1.75rem; }}
+    .cb-tabel td {{ padding-top: 0.5rem; padding-bottom: 0.5rem; }}
+    .cb-dash, .cb-grid {{ gap: 0.75rem; }}
+    .cb-banner {{ padding: 1.25rem 1.75rem; }}
     .cb-banner .cb-eyebrow {{ display: none; }}
-    .cb-banner h1 {{ font-size: 1.6rem; margin-bottom: 0.3rem; }}
+    .cb-banner h1 {{ font-size: 1.6rem; margin-bottom: 0.25rem; }}
     .cb-banner p {{ font-size: 0.9rem; }}
-    .cb-banner.ringkas {{ padding: 0.95rem 1.6rem; }}
+    .cb-banner.ringkas {{ padding: 1rem 1.5rem; }}
     .cb-banner.ringkas h1 {{ font-size: 1.35rem; }}
-    .cb-stat {{ padding: 0.85rem 1.1rem; }}
-    .cb-stat .cb-stat-nilai {{ font-size: 1.5rem; margin-bottom: 0.45rem; }}
-    .cb-panel {{ padding: 1rem 1.15rem; }}
-    .cb-panel > p {{ margin-bottom: 0.7rem; }}
-    .cb-panel .cb-berita {{ padding: 0.65rem 0.85rem; }}
-    .cb-panel .cb-berita p {{ font-size: 0.85rem; margin-top: 0.35rem; }}
-    .cb-baris-langkah {{ padding: 0.6rem 0; }}
-    .cb-algo {{ padding: 0.55rem 0; }}
-    .cb-cm .sel {{ padding: 0.35rem 0.5rem; }}
+    .cb-stat {{ padding: 0.75rem 1rem; }}
+    .cb-stat .cb-stat-nilai {{ font-size: 1.5rem; margin-bottom: 0.5rem; }}
+    .cb-panel {{ padding: 1rem 1.25rem; }}
+    .cb-panel > p {{ margin-bottom: 0.75rem; }}
+    .cb-panel .cb-berita {{ padding: 0.75rem 0.75rem; }}
+    .cb-panel .cb-berita p {{ font-size: 0.85rem; margin-top: 0.25rem; }}
+    .cb-baris-langkah {{ padding: 0.5rem 0; }}
+    .cb-algo {{ padding: 0.5rem 0; }}
+    .cb-cm .sel {{ padding: 0.25rem 0.5rem; }}
     .cb-cm .sel b {{ font-size: 1.05rem; }}
 }}
 
@@ -398,12 +405,12 @@ _CSS = f"""
         --cb-tinggi-isi: calc(100vh - 13.95rem);
         --cb-tinggi-dash: calc(100vh - 5.25rem);
     }}
-    :root:has(#stSidebar[data-collapsed="true"]) .cb-banner {{ padding-top: 0.8rem; padding-bottom: 0.8rem; }}
+    :root:has(#stSidebar[data-collapsed="true"]) .cb-banner {{ padding-top: 0.75rem; padding-bottom: 0.75rem; }}
     :root:has(#stSidebar[data-collapsed="true"]) .cb-dash,
-    :root:has(#stSidebar[data-collapsed="true"]) .cb-kolom {{ gap: 0.55rem; }}
-    :root:has(#stSidebar[data-collapsed="true"]) .cb-algo {{ padding: 0.45rem 0; }}
-    :root:has(#stSidebar[data-collapsed="true"]) .cb-cm {{ gap: 0.3rem; }}
-    :root:has(#stSidebar[data-collapsed="true"]) .cb-tabel td {{ padding-top: 0.32rem; padding-bottom: 0.32rem; }}
+    :root:has(#stSidebar[data-collapsed="true"]) .cb-kolom {{ gap: 0.5rem; }}
+    :root:has(#stSidebar[data-collapsed="true"]) .cb-algo {{ padding: 0.5rem 0; }}
+    :root:has(#stSidebar[data-collapsed="true"]) .cb-cm {{ gap: 0.25rem; }}
+    :root:has(#stSidebar[data-collapsed="true"]) .cb-tabel td {{ padding-top: 0.25rem; padding-bottom: 0.25rem; }}
 }}
 
 /* ---------- Layar kecil (HP / tablet): susun ke bawah */
@@ -415,7 +422,7 @@ _CSS = f"""
     .cb-dash > [class*="span-"] {{ grid-column: span 12; }}
     .cb-grid.k2, .cb-grid.k3 {{ grid-template-columns: minmax(0, 1fr); }}
     .cb-grid.k4 {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }}
-    .cb-algo {{ grid-template-columns: minmax(0, 1fr); gap: 0.4rem; }}
+    .cb-algo {{ grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }}
     .cb-banner {{ padding: 1.5rem 1.25rem; }}
     .cb-banner h1 {{ font-size: 1.6rem; }}
 }}
@@ -544,7 +551,7 @@ def kartu_hasil(
             '<div class="cb-hasil-topik"><p class="cb-hasil-sub">Topik berita</p>'
             f'<p class="nama">{escape(topik["nama"])}</p>'
             f'<p class="konteks">{chip(f"{rasio} clickbait", warna_topik)} '
-            f"dari judul di topik ini (rata-rata seluruh data <b>{rata}</b>).</p></div>"
+            f"di topik ini (rata-rata <b>{rata}</b>)</p></div>"
         )
 
     kelas_tombol = " ada-tombol" if ada_tombol else ""

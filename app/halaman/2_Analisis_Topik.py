@@ -132,14 +132,13 @@ for idx, row in df_urut.iterrows():
     disorot = row["topik"] == topik_disorot
     gaya_sorot = ("background:#F1ECFF; border-radius:0.6rem; box-shadow:inset 3px 0 0 #6D4AE8; "
                   if disorot else "")
-    penanda = " &middot; judul kamu" if disorot else ""
 
     baris_topik_html.append(
         f'<div title="Kata kunci: {kata}" style="display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 4.6rem 4.4rem; '
-        f'align-items:center; gap:0.7rem; padding:0.36rem 0.55rem; margin:0 -0.55rem; {gaya_sorot}'
+        f'align-items:center; gap:0.75rem; min-height:2rem; padding:0.25rem 0.5rem; margin:0 -0.5rem; box-sizing:border-box; {gaya_sorot}'
         f'border-top:{"none" if idx == 0 or disorot else "1px solid #F0EDFA"};">'
         f'<span style="font-size:0.86rem; font-weight:700; color:{"#5B3BD6" if disorot else "#1F1A33"}; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">'
-        f'{escape(row["topik"])}<span style="font-weight:600; font-size:0.74rem;">{penanda}</span></span>'
+        f'{escape(row["topik"])}</span>'
         f'<div class="cb-bar" style="margin:0; height:0.42rem;">'
         f'<div style="width:{rasio * 100:.1f}%; background:{warna_bar};"></div></div>'
         f'<span style="font-size:0.84rem; font-weight:700; color:{warna_bar}; text-align:right;">{persen(rasio)}</span>'
@@ -173,11 +172,11 @@ with kanan:
             teks_yakin = f" {keyakinan * 100:.0f}%" if keyakinan is not None else ""
             label_hasil = chip(("Clickbait" if cb else "Bukan clickbait") + teks_yakin, "oranye" if cb else "hijau")
             st.html(
-                '<p style="font-size:0.8rem; font-weight:600; color:#6B6880; margin:0 0 0.35rem;">Judul terakhir yang kamu cek</p>'
+                '<p style="font-size:0.8rem; font-weight:600; color:#6B6880; margin:0 0 0.25rem;">Judul terakhir yang kamu cek</p>'
                 '<p style="font-size:0.9rem; font-weight:700; line-height:1.4; color:#1F1A33; margin:0 0 0.5rem; '
                 'display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">'
                 f"{escape(hasil_cek['judul'])}</p>"
-                '<div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.4rem;">'
+                '<div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.5rem;">'
                 f'{label_hasil}<span style="font-size:0.84rem; color:#6B6880;">topik '
                 f'<b style="color:#5B3BD6;">{escape(topik_disorot)}</b></span></div>'
             )
@@ -209,7 +208,7 @@ with kanan:
                 contoh_html += html_contoh(str(detail[kolom]), clickbait)
 
         st.html(
-            f'<div style="display:flex; flex-direction:column; gap:0.45rem;">'
+            f'<div style="display:flex; flex-direction:column; gap:0.5rem;">'
             f"{contoh_html}"
             f"</div>"
         )
