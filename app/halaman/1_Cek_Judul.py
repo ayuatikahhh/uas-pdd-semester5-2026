@@ -1,4 +1,9 @@
-"""Halaman Cek Judul: pengguna mengetik judul, model memprediksi clickbait atau bukan.
+"""Halaman Cek Judul: pengguna mengetik judul SEKALI, dua model langsung bekerja.
+
+- Model klasifikasi (supervised): clickbait atau bukan, keyakinan, dan kata yang berpengaruh.
+- Model topik (unsupervised, K-Means): topik berita dan persentase clickbait di topik itu.
+Hasilnya disimpan di st.session_state.hasil, lalu dipakai juga oleh halaman Analisis Topik
+(topik judul terakhir disorot di sana tanpa perlu mengetik ulang).
 
 Susunan 3 kolom sejajar: Input | Hasil | Riwayat. Ketiga kartu setinggi layar dan
 riwayat scroll di dalam kotaknya sendiri, sehingga halaman muat satu layar tanpa scroll.
@@ -16,6 +21,7 @@ from src.preprocessing import (
     fix_encoding_artifacts, normalize_title, stem_text, to_no_symbol, to_with_symbol,
 )
 from tampilan import banner, kartu_hasil, kartu_pesan, kartu_riwayat
+from topik import HALAMAN_TOPIK, tebak_topik
 
 ROOT = Path(__file__).resolve().parents[2]
 MODEL_PATH = ROOT / "models" / "clickbait_pipeline.pkl"
@@ -153,6 +159,7 @@ def prediksi(model, judul: str) -> dict:
         "clickbait": kelas == 1,
         "keyakinan": keyakinan,
         "kata_penting": rapikan_fitur(ke_kata_asli(kata_berpengaruh(model, teks, kelas), judul)),
+        "topik": tebak_topik(judul),   # None kalau model topik belum tersedia
     }
 
 
@@ -185,6 +192,7 @@ def periksa():
         "Judul": judul,
         "Hasil": "Clickbait" if hasil["clickbait"] else "Bukan clickbait",
         "Keyakinan": hasil["keyakinan"],
+        "Topik": hasil["topik"]["nama"] if hasil["topik"] else None,
     })
 
 
@@ -196,7 +204,7 @@ def hapus_riwayat():
 banner(
     "Cek Judul",
     "Ketik atau tempel judul berita berbahasa Indonesia, lalu lihat apakah judul itu "
-    "termasuk clickbait beserta tingkat keyakinan model.",
+    "termasuk clickbait, seberapa yakin modelnya, dan termasuk topik berita apa.",
     label_atas="Praktikum Penambangan Data · UGM",
 )
 
@@ -241,7 +249,11 @@ with kanan:
             besar=True,
         )
     else:
-        kartu_hasil(hasil["judul"], hasil["clickbait"], hasil["keyakinan"], hasil["kata_penting"])
+        ada_topik = hasil.get("topik") is not None
+        kartu_hasil(hasil["judul"], hasil["clickbait"], hasil["keyakinan"], hasil["kata_penting"],
+                    topik=hasil.get("topik"), ada_tombol=ada_topik)
+        if ada_topik and st.button("Lihat analisis topik ini", icon=":material/hub:", width="stretch"):
+            st.switch_page(HALAMAN_TOPIK)
         if len(hasil["judul"].split()) < 4:
             st.caption("Judul sangat pendek, jadi hasilnya bisa kurang akurat.")
 

@@ -284,6 +284,12 @@ _CSS = f"""
 .cb-hasil.hijau  .cb-bar > div {{ background: #37B24D; }}
 .cb-hasil-sub {{ font-size: 0.8rem; font-weight: 600; color: var(--cb-teks-pudar); margin: 0 0 0.45rem; }}
 .cb-hasil .cb-chip {{ margin-bottom: 0.35rem; }}
+.cb-isi-penuh.ada-tombol {{ min-height: calc(var(--cb-tinggi-isi) - 3.65rem); }}
+/* Bagian topik di kartu hasil: hasil model clustering untuk judul yang sama */
+.cb-hasil-topik {{ border-top: 1px solid #F0EDFA; margin-top: 0.75rem; padding-top: 0.85rem; }}
+.cb-hasil-topik .nama {{ font-size: 1.05rem; font-weight: 800; color: #2A1748; margin: 0 0 0.3rem; }}
+.cb-hasil-topik .konteks {{ font-size: 0.82rem; line-height: 1.45; color: var(--cb-teks-pudar); margin: 0; }}
+.cb-hasil-topik .konteks b {{ color: var(--cb-teks); }}
 
 /* ---------- Kartu pesan (keadaan kosong / model belum ada) */
 .cb-pesan {{ display: flex; gap: 0.9rem; align-items: flex-start; padding: 1.1rem 1.2rem; }}
@@ -315,6 +321,7 @@ _CSS = f"""
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }}
 .cb-riwayat-item .cb-persen {{ font-size: 0.75rem; font-weight: 600; color: var(--cb-teks-pudar); }}
+.cb-riwayat-item .cb-topik {{ font-size: 0.74rem; font-weight: 600; color: var(--cb-ungu); margin: 0.15rem 0 0; }}
 .cb-riwayat-kosong {{ font-size: 0.85rem; line-height: 1.5; color: var(--cb-teks-pudar); margin: 0; }}
 
 /* ---------- Kolom setinggi area isi (dipakai halaman Tentang Model) */
@@ -498,12 +505,18 @@ def kartu_hasil(
     clickbait: bool,
     keyakinan: float | None = None,
     kata_penting: list[str] | None = None,
+    topik: dict | None = None,
+    ada_tombol: bool = False,
 ) -> None:
     """Kartu hasil prediksi.
 
     keyakinan   : peluang untuk label yang diprediksi (0-1), atau None kalau model
                   tidak menyediakan peluang.
     kata_penting: kata yang paling mendorong keputusan model (boleh kosong).
+    topik       : hasil model topik untuk judul yang sama, {"nama", "rasio", "rata_rata"},
+                  atau None kalau model topik belum ada (bagian topik tidak ditampilkan).
+                  Ini KONTEKS, bukan penilaian ulang: topik tidak mengubah hasil clickbait.
+    ada_tombol  : True kalau di bawah kartu ada tombol (kartu dibuat lebih pendek supaya muat).
     """
     warna = "oranye" if clickbait else "hijau"
     label = "Clickbait" if clickbait else "Bukan clickbait"
@@ -522,12 +535,25 @@ def kartu_hasil(
         chips = "".join(chip(k, warna) for k in kata_penting)
         bagian_kata = f'<p class="cb-hasil-sub">Kata yang paling berpengaruh</p><div>{chips}</div>'
 
+    bagian_topik = ""
+    if topik:
+        rasio = f"{topik['rasio'] * 100:.1f}%".replace(".", ",")
+        rata = f"{topik['rata_rata'] * 100:.1f}%".replace(".", ",")
+        warna_topik = "oranye" if topik["rasio"] >= topik["rata_rata"] else "hijau"
+        bagian_topik = (
+            '<div class="cb-hasil-topik"><p class="cb-hasil-sub">Topik berita</p>'
+            f'<p class="nama">{escape(topik["nama"])}</p>'
+            f'<p class="konteks">{chip(f"{rasio} clickbait", warna_topik)} '
+            f"dari judul di topik ini (rata-rata seluruh data <b>{rata}</b>).</p></div>"
+        )
+
+    kelas_tombol = " ada-tombol" if ada_tombol else ""
     st.html(
-        f'<div class="cb-kartu cb-hasil cb-isi-penuh {warna}">'
+        f'<div class="cb-kartu cb-hasil cb-isi-penuh{kelas_tombol} {warna}">'
         f'<div class="cb-hasil-atas"><div class="cb-hasil-ikon">{ikon(nama_ikon, 26, warna_ikon)}</div>'
         f'<div><p class="cb-hasil-kecil">Hasil pemeriksaan</p><p class="cb-hasil-label">{label}</p></div></div>'
         f'<p class="cb-hasil-judul">{escape(judul)}</p>'
-        f"{bagian_keyakinan}{bagian_kata}</div>"
+        f"{bagian_keyakinan}{bagian_kata}{bagian_topik}</div>"
     )
 
 
@@ -548,7 +574,8 @@ def kartu_pesan(nama_ikon: str, judul: str, isi_html: str, besar: bool = False) 
 def kartu_riwayat(daftar: list[dict], ada_tombol: bool = False) -> None:
     """Riwayat pengecekan (terbaru di atas). Kartu setinggi layar; daftarnya scroll sendiri.
 
-    Setiap item: {"Judul": str, "Hasil": "Clickbait"/"Bukan clickbait", "Keyakinan": float|None}
+    Setiap item: {"Judul": str, "Hasil": "Clickbait"/"Bukan clickbait", "Keyakinan": float|None,
+                  "Topik": str|None (opsional)}
     ada_tombol=True kalau di bawah kartu ada tombol (kartu dibuat lebih pendek supaya muat).
     """
     if daftar:
@@ -559,9 +586,10 @@ def kartu_riwayat(daftar: list[dict], ada_tombol: bool = False) -> None:
                 f'<span class="cb-persen">{d["Keyakinan"] * 100:.0f}%</span>'
                 if d["Keyakinan"] is not None else ""
             )
+            topik = f'<p class="cb-topik">{escape(d["Topik"])}</p>' if d.get("Topik") else ""
             item.append(
                 f'<div class="cb-riwayat-item">{chip(d["Hasil"], "oranye" if cb else "hijau")}{persen}'
-                f'<p>{escape(d["Judul"])}</p></div>'
+                f'{topik}<p>{escape(d["Judul"])}</p></div>'
             )
         isi = f'<div class="cb-riwayat-daftar">{"".join(item)}</div>'
     else:

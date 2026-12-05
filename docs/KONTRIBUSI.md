@@ -41,6 +41,7 @@ Kembali ke [README](../README.md).
 | (commit awal) | 29 Nov 2026 | Struktur proyek, dataset, `README.md`, `docs/RANCANGAN.md`, `docs/PANDUAN.md`, `requirements.txt`, aturan branch |
 | [#3](https://github.com/ayuatikahhh/uas-pdd-semester5-2026/pull/3) | 2 Des 2026 | Aplikasi Streamlit: tema, logo, menu (`app/app.py`), design system (`app/tampilan.py`), halaman Beranda dan Cek Judul |
 | [#5](https://github.com/ayuatikahhh/uas-pdd-semester5-2026/pull/5) | 4 Des 2026 | Integrasi model klasifikasi ke Cek Judul, tampilan Tentang Model satu layar |
+| [#11](https://github.com/ayuatikahhh/uas-pdd-semester5-2026/pull/11) | 5 Des 2026 | Integrasi dua model dalam satu alur: Cek Judul menjalankan model klasifikasi dan model topik sekaligus dari satu input (`app/topik.py` dipakai bersama), riwayat mencatat topik, tombol menuju Analisis Topik; teks Beranda dan README disesuaikan |
 
 ## Perbaikan & lanjutan atas pekerjaan anggota lain
 
@@ -54,6 +55,7 @@ supaya jelas apa yang asli dan apa yang ditambahkan kemudian.
 | [#6](https://github.com/ayuatikahhh/uas-pdd-semester5-2026/pull/6) | Ayu | A2 (Safira) | Menambahkan tahap tuning hyperparameter (GridSearchCV) di notebook klasifikasi. Model terpilih berganti dari SVM ke Logistic Regression (C=10, text_stemmed); akurasi data uji 77,1% menjadi 78,1%, F1 69,1% menjadi 72,7%. Bagian perbandingan awal milik Safira tetap ada. |
 | [#9](https://github.com/ayuatikahhh/uas-pdd-semester5-2026/pull/9) | Ayu | A2 (Safira) | Tanda baca (`? ! " '`) ikut dijadikan fitur TF-IDF. Sebelumnya pengaturan bawaan `TfidfVectorizer` selalu membuang tanda baca, padahal EDA menunjukkan tanda tanya muncul di 9,78% judul clickbait dan hanya 0,14% judul non-clickbait. Pola token ini dipilih lewat GridSearchCV di data latih. Model terpilih menjadi Logistic Regression (C=30, text_with_symbol); akurasi data uji 78,1% menjadi 79,3%, F1 72,7% menjadi 74,5%. |
 | [#10](https://github.com/ayuatikahhh/uas-pdd-semester5-2026/pull/10) | Ayu | A3 (Rizky) | Clustering diperbaiki karena hasil awal tidak membentuk topik (silhouette 0,007 dan 81% judul masuk satu cluster; judul berkumpul berdasarkan satu kata seperti "indonesia" atau "2019"). Angka dan kata umum dibuang dari fitur, ditambahkan TruncatedSVD (50 komponen) + Normalizer sebelum K-Means, k dipilih dari grafik elbow & silhouette (k = 9), contoh judul diambil yang paling dekat ke pusat cluster, dan ditambahkan peta topik (t-SNE). Hasil: silhouette 0,091, cluster terbesar 32%. Halaman Analisis Topik disesuaikan agar muat satu layar dengan 9 topik. |
+| [#11](https://github.com/ayuatikahhh/uas-pdd-semester5-2026/pull/11) | Ayu | A3 (Rizky) | Kotak input di halaman Analisis Topik dihapus supaya judul cukup diketik sekali di Cek Judul. Diganti kartu "Judul terakhir yang kamu cek", dan topik judul itu disorot di daftar serta dipilih otomatis di dropdown contoh judul. Isi analisis (statistik, 9 topik, contoh judul, peta topik) tetap. |
 
 ## Cara memperbarui file ini
 
