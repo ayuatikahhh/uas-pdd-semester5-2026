@@ -93,7 +93,7 @@ panel_tim = (
 
 # ---------------------------------------------------------------- Panel: Sumber dataset
 panel_sumber = (
-    '<div class="cb-kartu cb-panel cb-tumbuh"><h3 style="margin-bottom:0.7rem">Sumber</h3>'
+    '<div class="cb-kartu cb-panel cb-tumbuh"><h3 style="margin-bottom:0.75rem">Sumber</h3>'
     '<table class="cb-tabel">'
     '<tr><td class="pudar">Dataset</td><td>CLICK-ID, '
     '<a href="https://data.mendeley.com/datasets/k42j7x2kpn">Mendeley Data</a></td></tr>'
