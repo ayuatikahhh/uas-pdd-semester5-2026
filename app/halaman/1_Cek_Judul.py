@@ -115,6 +115,29 @@ def ke_kata_asli(fitur: list[str], judul: str) -> list[str]:
     return hasil
 
 
+NAMA_TANDA_BACA = {"?": "tanda tanya (?)", "!": "tanda seru (!)", '"': "tanda kutip", "'": "tanda kutip"}
+
+
+def rapikan_fitur(fitur: list[str]) -> list[str]:
+    """Tampilkan token tanda baca dengan nama yang mudah dibaca.
+
+    Model yang memakai pola token "kata + tanda baca" bisa menganggap `?` atau `!`
+    sebagai kata berpengaruh. Token tunggal diberi nama ('?' -> 'tanda tanya (?)'),
+    sedangkan pasangan kata ditempelkan lagi ('fakta ?' -> 'fakta?').
+    """
+    hasil = []
+    for f in fitur:
+        if f in NAMA_TANDA_BACA:
+            teks = NAMA_TANDA_BACA[f]
+        else:
+            teks = " ".join(f.split())
+            for tanda in "?!":
+                teks = teks.replace(f" {tanda}", tanda)
+        if teks not in hasil:
+            hasil.append(teks)
+    return hasil
+
+
 def prediksi(model, judul: str) -> dict:
     """Hasil: clickbait (bool), keyakinan (0-1 atau None), kata_penting (list)."""
     teks = siapkan_teks(judul)
@@ -129,7 +152,7 @@ def prediksi(model, judul: str) -> dict:
         "judul": judul,
         "clickbait": kelas == 1,
         "keyakinan": keyakinan,
-        "kata_penting": ke_kata_asli(kata_berpengaruh(model, teks, kelas), judul),
+        "kata_penting": rapikan_fitur(ke_kata_asli(kata_berpengaruh(model, teks, kelas), judul)),
     }
 
 
