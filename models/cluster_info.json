@@ -1,0 +1,128 @@
+{
+  "algorithm": "K-Means",
+  "n_clusters": 7,
+  "total_headlines": 14960,
+  "text_column": "text_no_symbol",
+  "stopwords_count": 142,
+  "top_clickbait_topic": "Wafatnya BJ Habibie (Tokoh Nasional)",
+  "top_clickbait_rate": 0.483271375464684,
+  "largest_topic": "Berita Umum & Peristiwa Harian",
+  "cluster_names": {
+    "0": "Timnas & Olahraga Nasional",
+    "1": "Wafatnya BJ Habibie (Tokoh Nasional)",
+    "2": "Aksi Mahasiswa & Demonstrasi",
+    "3": "Berita Umum & Peristiwa Harian",
+    "4": "Hiburan, Sinetron & Jadwal Tayang",
+    "5": "Revisi UU KPK & Legislasi",
+    "6": "Sepak Bola & Liga Internasional"
+  },
+  "cluster_keywords": {
+    "0": [
+      "indonesia",
+      "timnas",
+      "timnas indonesia",
+      "thailand",
+      "indonesia vs",
+      "vs",
+      "vs thailand",
+      "16"
+    ],
+    "1": [
+      "habibie",
+      "bj",
+      "bj habibie",
+      "meninggal",
+      "habibie meninggal",
+      "ainun",
+      "dunia",
+      "duka"
+    ],
+    "2": [
+      "mahasiswa",
+      "demo",
+      "demo mahasiswa",
+      "polisi",
+      "pelajar",
+      "dpr",
+      "aksi",
+      "ikut"
+    ],
+    "3": [
+      "kpk",
+      "anak",
+      "jokowi",
+      "baru",
+      "polisi",
+      "soal",
+      "tahun",
+      "minta"
+    ],
+    "4": [
+      "2019",
+      "tayang",
+      "open",
+      "open 2019",
+      "sinopsis sinetron",
+      "sinetron",
+      "china open",
+      "motogp"
+    ],
+    "5": [
+      "uu",
+      "revisi uu",
+      "revisi",
+      "uu kpk",
+      "kpk",
+      "dpr",
+      "jokowi",
+      "tolak revisi"
+    ],
+    "6": [
+      "liga",
+      "champions",
+      "liga champions",
+      "vs",
+      "2019",
+      "jadwal",
+      "liga 2019",
+      "liga inggris"
+    ]
+  },
+  "k_evaluation": [
+    {
+      "k": 4,
+      "inertia": 14705.653204503617,
+      "silhouette": 0.005620348577846013
+    },
+    {
+      "k": 5,
+      "inertia": 14680.959047096396,
+      "silhouette": 0.006012923728571346
+    },
+    {
+      "k": 6,
+      "inertia": 14680.659845995011,
+      "silhouette": 0.004782915365754367
+    },
+    {
+      "k": 7,
+      "inertia": 14622.677469213393,
+      "silhouette": 0.006884522269101401
+    },
+    {
+      "k": 8,
+      "inertia": 14608.919174578032,
+      "silhouette": 0.0070129564646713854
+    },
+    {
+      "k": 9,
+      "inertia": 14561.810638292936,
+      "silhouette": 0.0077916310262290175
+    },
+    {
+      "k": 10,
+      "inertia": 14555.640491326863,
+      "silhouette": 0.008193738825575093
+    }
+  ]
+}
