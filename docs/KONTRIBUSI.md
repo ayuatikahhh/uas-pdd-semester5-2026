@@ -52,6 +52,7 @@ supaya jelas apa yang asli dan apa yang ditambahkan kemudian.
 | [#2](https://github.com/ayuatikahhh/uas-pdd-semester5-2026/pull/2) | Ayu | A1 (Mutia) | Membuang 8 judul yang muncul ganda dengan label berbeda (17 baris), karena judul yang sama tidak boleh punya dua jawaban; notebook dibuat bisa dijalankan di laptop (tanpa Google Colab). Jumlah data akhir menjadi 14.960 judul. |
 | [#5](https://github.com/ayuatikahhh/uas-pdd-semester5-2026/pull/5) | Ayu | A2 (Safira) | Tampilan halaman Tentang Model disamakan dengan desain aplikasi dan dibuat muat satu layar. Isi dan angka tetap dari notebook Safira. |
 | [#6](https://github.com/ayuatikahhh/uas-pdd-semester5-2026/pull/6) | Ayu | A2 (Safira) | Menambahkan tahap tuning hyperparameter (GridSearchCV) di notebook klasifikasi. Model terpilih berganti dari SVM ke Logistic Regression (C=10, text_stemmed); akurasi data uji 77,1% menjadi 78,1%, F1 69,1% menjadi 72,7%. Bagian perbandingan awal milik Safira tetap ada. |
+| [#9](https://github.com/ayuatikahhh/uas-pdd-semester5-2026/pull/9) | Ayu | A2 (Safira) | Tanda baca (`? ! " '`) ikut dijadikan fitur TF-IDF. Sebelumnya pengaturan bawaan `TfidfVectorizer` selalu membuang tanda baca, padahal EDA menunjukkan tanda tanya muncul di 9,78% judul clickbait dan hanya 0,14% judul non-clickbait. Pola token ini dipilih lewat GridSearchCV di data latih. Model terpilih menjadi Logistic Regression (C=30, text_with_symbol); akurasi data uji 78,1% menjadi 79,3%, F1 72,7% menjadi 74,5%. |
 
 ## Cara memperbarui file ini
 
