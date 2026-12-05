@@ -1,55 +1,23 @@
 """Halaman Analisis Topik: pengelompokan topik judul berita (K-Means) & tingkat clickbait.
 
-Data & model berasal dari notebook 03_clustering.ipynb (Anggota 3), dibaca dari:
-    models/kmeans.pkl           -> pipeline TF-IDF -> TruncatedSVD -> Normalizer -> K-Means
-    models/cluster_info.json    -> metadata cluster (jumlah topik, total judul, rata-rata clickbait)
-    models/cluster_summary.csv  -> jumlah judul, persentase clickbait, kata kunci & contoh per topik
-    models/cluster_peta.csv     -> koordinat t-SNE 2.000 judul untuk peta topik (opsional)
+Halaman ini TIDAK punya kotak input sendiri. Judul diketik sekali di Cek Judul; hasilnya
+(st.session_state.hasil, termasuk topiknya) dipakai di sini untuk menyorot topik judul terakhir.
+Model & data topik dibaca lewat app/topik.py (dipakai bersama dengan Cek Judul), berasal dari
+notebook 03_clustering.ipynb (Anggota 3).
 
 Susunan satu layar (tanpa scroll di laptop):
-    kiri  (7 kolom): 3 kartu statistik ringkas + proporsi clickbait per topik
-    kanan (5 kolom): cek topik judul baru + contoh judul per topik + tombol peta topik
+    kiri  (7 kolom): 3 kartu statistik ringkas + proporsi clickbait per topik (topik judul terakhir disorot)
+    kanan (5 kolom): judul terakhir yang dicek + kata kunci & contoh judul per topik + tombol peta topik
 """
 
-import json
 from html import escape
-from pathlib import Path
 
 import altair as alt
-import joblib
 import pandas as pd
 import streamlit as st
 
-from src.preprocessing import fix_encoding_artifacts, normalize_title, to_no_symbol
 from tampilan import banner, chip, html_statistik, kartu_pesan
-
-ROOT = Path(__file__).resolve().parents[2]
-MODEL_DIR = ROOT / "models"
-KMEANS_PATH = MODEL_DIR / "kmeans.pkl"
-INFO_PATH = MODEL_DIR / "cluster_info.json"
-SUMMARY_PATH = MODEL_DIR / "cluster_summary.csv"
-PETA_PATH = MODEL_DIR / "cluster_peta.csv"
-
-
-@st.cache_resource
-def muat_kmeans():
-    if not KMEANS_PATH.exists():
-        return None
-    return joblib.load(KMEANS_PATH)
-
-
-@st.cache_data
-def muat_ringkasan() -> tuple[dict, pd.DataFrame]:
-    info = json.loads(INFO_PATH.read_text(encoding="utf-8"))
-    summary = pd.read_csv(SUMMARY_PATH)
-    return info, summary
-
-
-@st.cache_data
-def muat_peta() -> pd.DataFrame | None:
-    if not PETA_PATH.exists():
-        return None
-    return pd.read_csv(PETA_PATH)
+from topik import HALAMAN_CEK, INFO_PATH, SUMMARY_PATH, muat_peta, muat_ringkasan, rata_rata_clickbait
 
 
 def persen(x: float, desimal: int = 1) -> str:
@@ -58,11 +26,6 @@ def persen(x: float, desimal: int = 1) -> str:
 
 def angka(n: int) -> str:
     return f"{int(n):,}".replace(",", ".")
-
-
-def bersihkan_untuk_topik(judul: str) -> str:
-    """Langkah yang SAMA dengan kolom text_no_symbol saat model clustering dilatih."""
-    return to_no_symbol(fix_encoding_artifacts(normalize_title(judul)))
 
 
 def warna_rasio(rasio: float, rata_rata: float) -> str:
@@ -105,30 +68,6 @@ def tampilkan_peta(peta: pd.DataFrame) -> None:
     st.altair_chart(grafik, width="stretch")
 
 
-def cek_topik(df_topik: pd.DataFrame) -> None:
-    """Dijalankan saat judul di kotak Cek topik berubah: tebak topik, lalu pilih topik itu di dropdown."""
-    judul = st.session_state.judul_topik.strip()
-    if not judul:
-        st.session_state.hasil_topik = None
-        return
-    teks_bersih = bersihkan_untuk_topik(judul)
-    if not teks_bersih:
-        st.session_state.hasil_topik = "simbol"
-        return
-    model_km = muat_kmeans()
-    if model_km is None:
-        st.session_state.hasil_topik = "tanpa_model"
-        return
-    cid = int(model_km.predict([teks_bersih])[0])
-    baris = df_topik[df_topik["cluster"] == cid].iloc[0]
-    st.session_state.hasil_topik = {
-        "topik": baris["topik"],
-        "rasio": float(baris["persen_clickbait"]),
-        "pendek": len(teks_bersih.split()) < 3,
-    }
-    st.session_state.pilih_topik = baris["topik"]
-
-
 # ------------------------------------------------------------------ Data
 if not INFO_PATH.exists() or not SUMMARY_PATH.exists():
     banner("Analisis Topik", "Pengelompokan topik judul berita menggunakan K-Means.",
@@ -144,8 +83,13 @@ if not INFO_PATH.exists() or not SUMMARY_PATH.exists():
     st.stop()
 
 info, df_topik = muat_ringkasan()
-rata_rata = float(info.get("overall_clickbait_rate", df_topik["jumlah_clickbait"].sum()
-                           / df_topik["jumlah_judul"].sum()))
+rata_rata = rata_rata_clickbait(info, df_topik)
+
+# Hasil terakhir dari halaman Cek Judul (disimpan di session_state, jadi tidak perlu input ulang)
+hasil_cek = st.session_state.get("hasil")
+if not (isinstance(hasil_cek, dict) and hasil_cek.get("status") == "ok" and hasil_cek.get("topik")):
+    hasil_cek = None
+topik_disorot = hasil_cek["topik"]["nama"] if hasil_cek else None
 df_urut = df_topik.sort_values("persen_clickbait", ascending=False).reset_index(drop=True)
 top_tertinggi = df_urut.iloc[0]
 top_terendah = df_urut.iloc[-1]
@@ -185,13 +129,17 @@ for idx, row in df_urut.iterrows():
     warna = warna_rasio(rasio, rata_rata)
     warna_bar = "#F08C2E" if warna == "oranye" else "#37B24D"
     kata = escape(", ".join(daftar_kata(row["kata_kunci"], 6)), quote=True)
+    disorot = row["topik"] == topik_disorot
+    gaya_sorot = ("background:#F1ECFF; border-radius:0.6rem; box-shadow:inset 3px 0 0 #6D4AE8; "
+                  if disorot else "")
+    penanda = " &middot; judul kamu" if disorot else ""
 
     baris_topik_html.append(
         f'<div title="Kata kunci: {kata}" style="display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 4.6rem 4.4rem; '
-        f'align-items:center; gap:0.7rem; padding:0.36rem 0; '
-        f'border-top:{"none" if idx == 0 else "1px solid #F0EDFA"};">'
-        f'<span style="font-size:0.86rem; font-weight:700; color:#1F1A33; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">'
-        f'{escape(row["topik"])}</span>'
+        f'align-items:center; gap:0.7rem; padding:0.36rem 0.55rem; margin:0 -0.55rem; {gaya_sorot}'
+        f'border-top:{"none" if idx == 0 or disorot else "1px solid #F0EDFA"};">'
+        f'<span style="font-size:0.86rem; font-weight:700; color:{"#5B3BD6" if disorot else "#1F1A33"}; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">'
+        f'{escape(row["topik"])}<span style="font-weight:600; font-size:0.74rem;">{penanda}</span></span>'
         f'<div class="cb-bar" style="margin:0; height:0.42rem;">'
         f'<div style="width:{rasio * 100:.1f}%; background:{warna_bar};"></div></div>'
         f'<span style="font-size:0.84rem; font-weight:700; color:{warna_bar}; text-align:right;">{persen(rasio)}</span>'
@@ -217,38 +165,41 @@ with kiri:
     st.html(kiri_html)
 
 with kanan:
-    # Kartu 1: cek topik dari judul yang diketik pengguna.
-    # Topik hasil cek otomatis dipilih di dropdown kartu 2, jadi kata kunci & contohnya langsung tampil.
-    with st.container(key="kartu_cek_topik"):
-        st.text_input(
-            "**Cek topik judul berita**",
-            key="judul_topik",
-            placeholder="Contoh: Harga Cabai Rawit Melonjak Jelang Akhir Tahun",
-            on_change=cek_topik,
-            args=(df_topik,),
-        )
-        hasil = st.session_state.get("hasil_topik")
-        if hasil == "simbol":
-            st.caption("Judul hanya berisi simbol. Tulis judul berita dengan kata-kata.")
-        elif hasil == "tanpa_model":
-            st.caption("File models/kmeans.pkl belum ditemukan.")
-        elif isinstance(hasil, dict):
-            label_rasio = chip(f"{persen(hasil['rasio'])} clickbait", warna_rasio(hasil["rasio"], rata_rata))
+    # Kartu 1: judul terakhir yang dicek di halaman Cek Judul (input hanya ada di satu tempat)
+    with st.container(key="kartu_judul_terakhir"):
+        if hasil_cek:
+            cb = hasil_cek["clickbait"]
+            keyakinan = hasil_cek.get("keyakinan")
+            teks_yakin = f" {keyakinan * 100:.0f}%" if keyakinan is not None else ""
+            label_hasil = chip(("Clickbait" if cb else "Bukan clickbait") + teks_yakin, "oranye" if cb else "hijau")
             st.html(
-                '<div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; '
-                'background:#FAF9FE; border:1px solid #ECE8F8; border-radius:0.75rem; padding:0.5rem 0.75rem;">'
-                f'<span style="font-size:0.86rem; color:#6B6880;">Topik '
-                f'<b style="color:#2A1748;">{escape(hasil["topik"])}</b></span>'
-                f'<span style="flex-shrink:0; white-space:nowrap;">{label_rasio}</span></div>'
+                '<p style="font-size:0.8rem; font-weight:600; color:#6B6880; margin:0 0 0.35rem;">Judul terakhir yang kamu cek</p>'
+                '<p style="font-size:0.9rem; font-weight:700; line-height:1.4; color:#1F1A33; margin:0 0 0.5rem; '
+                'display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">'
+                f"{escape(hasil_cek['judul'])}</p>"
+                '<div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.4rem;">'
+                f'{label_hasil}<span style="font-size:0.84rem; color:#6B6880;">topik '
+                f'<b style="color:#5B3BD6;">{escape(topik_disorot)}</b></span></div>'
             )
-            if hasil["pendek"]:
-                st.caption("Judul sangat pendek, jadi topiknya bisa kurang tepat.")
+        else:
+            st.html(
+                '<p style="font-size:0.9rem; font-weight:700; color:#1F1A33; margin:0 0 0.25rem;">Belum ada judul yang dicek</p>'
+                '<p style="font-size:0.82rem; line-height:1.45; color:#6B6880; margin:0;">Cek sebuah judul di halaman '
+                "Cek Judul. Topiknya akan disorot di daftar sebelah kiri.</p>"
+            )
+            if st.button("Cek judul berita", icon=":material/manage_search:", width="stretch"):
+                st.switch_page(HALAMAN_CEK)
 
     # Kartu 2: kata kunci & contoh judul yang paling mewakili topik yang dipilih
     with st.container(key="kartu_detail_topik"):
+        opsi_topik = df_urut["topik"].tolist()
+        # Saat halaman dibuka, dropdown langsung menunjuk topik judul terakhir. Setelah itu
+        # pengguna bebas memilih topik lain (pilihannya disimpan Streamlit lewat key).
+        indeks_awal = opsi_topik.index(topik_disorot) if topik_disorot in opsi_topik else 0
         pilihan_topik = st.selectbox(
             "Kata kunci & contoh judul per topik",
-            options=df_urut["topik"].tolist(),
+            options=opsi_topik,
+            index=indeks_awal,
             key="pilih_topik",
         )
         detail = df_urut[df_urut["topik"] == pilihan_topik].iloc[0]
