@@ -74,9 +74,9 @@ panel_clickbait = (
 
 # ---------------------------------------------------------------- Panel: Cara kerja
 langkah = "".join([
-    html_langkah_baris("ketik", "Ketik judul", "Tulis judul berita di menu Cek Judul."),
-    html_langkah_baris("proses", "Model membaca pola", "Kata & tanda baca diubah jadi angka."),
-    html_langkah_baris("grafik", "Lihat hasil", "Clickbait atau bukan, plus keyakinannya."),
+    html_langkah_baris("ketik", "Ketik judul sekali", "Tulis judul berita di menu Cek Judul."),
+    html_langkah_baris("proses", "Dua model bekerja", "Satu menilai clickbait, satu mengenali topik."),
+    html_langkah_baris("grafik", "Lihat hasil", "Clickbait atau bukan, keyakinan, dan topiknya."),
 ])
 panel_cara_kerja = f'<div class="cb-kartu cb-panel"><h3>Cara kerja</h3><p>Dari judul sampai hasil.</p>{langkah}</div>'
 
