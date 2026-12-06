@@ -43,6 +43,7 @@ Kembali ke [README](../README.md).
 | [#5](https://github.com/ayuatikahhh/uas-pdd-semester5-2026/pull/5) | 4 Des 2026 | Integrasi model klasifikasi ke Cek Judul, tampilan Tentang Model satu layar |
 | [#11](https://github.com/ayuatikahhh/uas-pdd-semester5-2026/pull/11) | 5 Des 2026 | Integrasi dua model dalam satu alur: Cek Judul menjalankan model klasifikasi dan model topik sekaligus dari satu input (`app/topik.py` dipakai bersama), riwayat mencatat topik, tombol menuju Analisis Topik; teks Beranda dan README disesuaikan |
 | [#12](https://github.com/ayuatikahhh/uas-pdd-semester5-2026/pull/12) | 5 Des 2026 | Perapian UI: semua spasi (padding, margin, gap) diseragamkan ke grid 4 px (2 px untuk jarak sangat kecil) dan skalanya dicatat di `app/tampilan.py`; kolom tabel kanan disejajarkan; baris topik setinggi 32 px; teks konteks topik di Cek Judul dipersingkat |
+| [#13](https://github.com/ayuatikahhh/uas-pdd-semester5-2026/pull/13) | 6 Des 2026 | Persiapan deploy: versi `streamlit` dikunci ke 1.68.0 (versi yang sudah dites), `altair` dicantumkan, `numpy` minimal 2.0 agar file model bisa dibuka; aplikasi diuji dari salinan repo yang bersih dengan library yang diinstal ulang dari `requirements.txt` |
 
 ## Perbaikan & lanjutan atas pekerjaan anggota lain
 
