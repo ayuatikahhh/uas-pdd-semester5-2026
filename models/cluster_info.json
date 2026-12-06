@@ -1,0 +1,218 @@
+{
+  "algorithm": "K-Means",
+  "pipeline": "TF-IDF -> TruncatedSVD(50) -> Normalizer -> KMeans",
+  "n_clusters": 9,
+  "total_headlines": 14960,
+  "text_column": "text_no_symbol",
+  "stopwords_count": 156,
+  "silhouette": 0.09057803933302566,
+  "overall_clickbait_rate": 0.4195855614973262,
+  "top_clickbait_topic": "Selebriti & Hiburan",
+  "top_clickbait_rate": 0.70915907873594,
+  "largest_topic": "Politik & Isu Nasional",
+  "clusters": {
+    "8": {
+      "nama": "Selebriti & Hiburan",
+      "kata_kunci": [
+        "ungkap",
+        "alasan",
+        "bareng",
+        "suami",
+        "fans",
+        "pakai",
+        "istri",
+        "lagu",
+        "kumalasari",
+        "barbie"
+      ],
+      "jumlah_judul": 1867,
+      "persen_clickbait": 0.70915907873594
+    },
+    "3": {
+      "nama": "Film, Drama & Gaya Hidup",
+      "kata_kunci": [
+        "film",
+        "cara",
+        "drama",
+        "episode",
+        "sinopsis",
+        "the",
+        "tips",
+        "kulit",
+        "festival",
+        "fakta"
+      ],
+      "jumlah_judul": 1814,
+      "persen_clickbait": 0.5661521499448732
+    },
+    "2": {
+      "nama": "Anak & Keluarga Selebriti",
+      "kata_kunci": [
+        "anak",
+        "langit",
+        "yatim",
+        "sinetron",
+        "sinopsis",
+        "tayang",
+        "habibie",
+        "cara",
+        "mirzani",
+        "muda"
+      ],
+      "jumlah_judul": 391,
+      "persen_clickbait": 0.5242966751918159
+    },
+    "6": {
+      "nama": "Kriminal & Kecelakaan",
+      "kata_kunci": [
+        "polisi",
+        "tewas",
+        "korban",
+        "kecelakaan",
+        "pria",
+        "viral",
+        "diri",
+        "diduga",
+        "tol",
+        "ditangkap"
+      ],
+      "jumlah_judul": 1159,
+      "persen_clickbait": 0.4288179465056083
+    },
+    "0": {
+      "nama": "Wafatnya BJ Habibie",
+      "kata_kunci": [
+        "habibie",
+        "meninggal",
+        "ainun",
+        "jenguk",
+        "sosok",
+        "wafat",
+        "duka",
+        "rspad",
+        "dunia",
+        "pemakaman"
+      ],
+      "jumlah_judul": 729,
+      "persen_clickbait": 0.4101508916323731
+    },
+    "7": {
+      "nama": "Sepak Bola",
+      "kata_kunci": [
+        "liga",
+        "timnas",
+        "thailand",
+        "pemain",
+        "champions",
+        "madrid",
+        "jadwal",
+        "hasil",
+        "liverpool",
+        "inggris"
+      ],
+      "jumlah_judul": 1132,
+      "persen_clickbait": 0.3754416961130742
+    },
+    "4": {
+      "nama": "Politik & Isu Nasional",
+      "kata_kunci": [
+        "jokowi",
+        "asap",
+        "papua",
+        "kota",
+        "mahasiswa",
+        "dpr",
+        "warga",
+        "kabut",
+        "demo",
+        "dunia"
+      ],
+      "jumlah_judul": 4733,
+      "persen_clickbait": 0.3245298964715825
+    },
+    "1": {
+      "nama": "Ekonomi & Bisnis",
+      "kata_kunci": [
+        "juta",
+        "naik",
+        "mobil",
+        "harga",
+        "cukai",
+        "air",
+        "listrik",
+        "rokok",
+        "menteri",
+        "uang"
+      ],
+      "jumlah_judul": 2348,
+      "persen_clickbait": 0.32367972742759793
+    },
+    "5": {
+      "nama": "Revisi UU KPK",
+      "kata_kunci": [
+        "kpk",
+        "revisi",
+        "dpr",
+        "pimpinan",
+        "capim",
+        "jokowi",
+        "pengawas",
+        "dewan",
+        "tolak",
+        "firli"
+      ],
+      "jumlah_judul": 787,
+      "persen_clickbait": 0.25921219822109276
+    }
+  },
+  "k_evaluation": [
+    {
+      "k": 3,
+      "inertia": 12700.91814224888,
+      "silhouette": 0.054177308742298876,
+      "cluster_terbesar": 0.692379679144385
+    },
+    {
+      "k": 4,
+      "inertia": 12362.519394848689,
+      "silhouette": 0.05579676578935612,
+      "cluster_terbesar": 0.5223930481283422
+    },
+    {
+      "k": 5,
+      "inertia": 11988.902072161069,
+      "silhouette": 0.06962853531304906,
+      "cluster_terbesar": 0.47954545454545455
+    },
+    {
+      "k": 6,
+      "inertia": 11686.180650065236,
+      "silhouette": 0.07983524463778367,
+      "cluster_terbesar": 0.4183155080213904
+    },
+    {
+      "k": 7,
+      "inertia": 11458.250792029394,
+      "silhouette": 0.08790702791622547,
+      "cluster_terbesar": 0.3911096256684492
+    },
+    {
+      "k": 8,
+      "inertia": 11260.962199786596,
+      "silhouette": 0.0883752807536485,
+      "cluster_terbesar": 0.3519385026737968
+    },
+    {
+      "k": 9,
+      "inertia": 11062.876557554204,
+      "silhouette": 0.09057803933302565,
+      "cluster_terbesar": 0.3163770053475936
+    },
+    {
+      "k": 10,
+      "inertia": 10865.013117312425,
+      "silhouette": 0.10156489505796894,
+      "cluster_terbesar": 0.28689839572192516
+    }
+  ]
+}

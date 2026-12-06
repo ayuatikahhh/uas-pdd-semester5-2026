@@ -94,8 +94,11 @@ uas-pdd-semester5-2026/
 │   ├── clickbait_pipeline.pkl   # TF-IDF + classifier (Anggota 2)
 │   └── kmeans.pkl               # model clustering (Anggota 3)
 ├── app/
-│   ├── app.py                # halaman utama (Anggota 4)
-│   └── pages/
+│   ├── app.py                # pengatur menu, tema, logo (Anggota 4)
+│   ├── tampilan.py           # design system: warna, ikon, komponen kartu (dipakai semua halaman)
+│   ├── assets/               # logo & ikon
+│   └── halaman/              # BUKAN "pages/" (lihat catatan di app.py)
+│       ├── beranda.py            # Anggota 4
 │       ├── 1_Cek_Judul.py        # Anggota 4
 │       ├── 2_Analisis_Topik.py   # Anggota 3
 │       └── 3_Tentang_Model.py    # Anggota 2
@@ -133,7 +136,7 @@ Prinsip: **setiap anggota punya bagian kode, bagian aplikasi, slide, dan giliran
 | TF-IDF + bandingkan Naive Bayes, Logistic Regression, SVM | `notebooks/02_klasifikasi.ipynb` |
 | Evaluasi: accuracy, precision, recall, F1, confusion matrix; bandingkan dengan paper | tabel perbandingan |
 | Gabungkan TF-IDF + model terbaik dalam `sklearn.Pipeline`, simpan dengan `joblib` | `models/clickbait_pipeline.pkl` |
-| Halaman aplikasi "Tentang Model" (metrik, confusion matrix) | `app/pages/3_Tentang_Model.py` |
+| Halaman aplikasi "Tentang Model" (metrik, confusion matrix) | `app/halaman/3_Tentang_Model.py` |
 
 **Slide & presentasi (±2 menit):** model terpilih & alasannya (ringkas, karena detail modelling bukan fokus UAS), cara model diekspor menjadi file `.pkl` agar bisa dipakai aplikasi.
 
@@ -143,7 +146,7 @@ Prinsip: **setiap anggota punya bagian kode, bagian aplikasi, slide, dan giliran
 | K-Means pada fitur TF-IDF, tentukan k (elbow / silhouette) | `notebooks/03_clustering.ipynb` |
 | Beri nama tiap cluster dari kata dominan (mis. "Selebriti", "Politik") | tabel kata kunci per cluster |
 | Simpan model | `models/kmeans.pkl` |
-| Halaman aplikasi "Analisis Topik": visualisasi cluster, proporsi clickbait per topik, topik dari judul yang diinput | `app/pages/2_Analisis_Topik.py` |
+| Halaman aplikasi "Analisis Topik": visualisasi cluster, proporsi clickbait per topik, topik dari judul yang diinput | `app/halaman/2_Analisis_Topik.py` |
 
 **Slide & presentasi (±2 menit):** hasil clustering dan bagaimana ditampilkan di aplikasi, insight (topik mana yang paling banyak clickbait).
 
@@ -152,7 +155,7 @@ Prinsip: **setiap anggota punya bagian kode, bagian aplikasi, slide, dan giliran
 |---|---|
 | Buat repo GitHub, struktur folder, `.gitignore`, aturan branch | repo siap pakai |
 | Kerangka aplikasi Streamlit + halaman utama | `app/app.py` |
-| Halaman "Cek Judul": input → prediksi → label + probabilitas | `app/pages/1_Cek_Judul.py` |
+| Halaman "Cek Judul": input → prediksi → label + probabilitas | `app/halaman/1_Cek_Judul.py` |
 | `requirements.txt`, deploy ke Streamlit Community Cloud, `README.md` | link aplikasi online |
 
 **Slide & presentasi (±2 menit + memimpin demo):** arsitektur aplikasi, alur dari input sampai prediksi, proses deploy (GitHub → Streamlit Cloud), lalu **demo langsung**.
@@ -166,15 +169,15 @@ Setiap anggota mendapat **2 hari**. Repo dan struktur folder disiapkan pemilik r
 Hari 1–2  A1: dataset + EDA + src/preprocessing.py
             ↓
 Hari 3–4  A2: model klasifikasi → models/clickbait_pipeline.pkl
-              + halaman app/pages/3_Tentang_Model.py
+              + halaman app/halaman/3_Tentang_Model.py
             ↓
 Hari 5–6  A3: clustering → models/kmeans.pkl
-              + halaman app/pages/2_Analisis_Topik.py
+              + halaman app/halaman/2_Analisis_Topik.py
             ↓
 Hari 7–8  A4: app.py + halaman Cek Judul, gabungkan semua, deploy
 ```
 
-Di Streamlit, setiap file di `pages/` berdiri sendiri. Jadi A2 dan A3 bisa membuat dan mengetes halamannya masing-masing (`streamlit run app/app.py`) tanpa menunggu A4.
+Setiap file di `app/halaman/` berdiri sendiri dan otomatis muncul di menu begitu file-nya ada (sudah didaftarkan di `app/app.py`). Jadi A2 dan A3 bisa membuat dan mengetes halamannya masing-masing (`streamlit run app/app.py`). Pakai komponen dari `app/tampilan.py` (mis. `banner`, `kartu_statistik`, `kartu_pesan`) supaya tampilannya seragam, dan jangan memakai emoji (gunakan ikon outline).
 
 - Setiap kali selesai, kabari grup: **"Bagian saya sudah di-merge, lanjut ke ___."**
 - Anggota yang sedang menunggu bisa menyiapkan **slide** bagiannya atau mempelajari kode anggota sebelumnya.

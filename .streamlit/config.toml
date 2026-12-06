@@ -1,0 +1,24 @@
+# Tema aplikasi Streamlit (berlaku untuk semua halaman).
+# Dibaca otomatis saat menjalankan `streamlit run app/app.py` dari folder utama proyek,
+# dan juga oleh Streamlit Community Cloud. Ubah file ini -> matikan & nyalakan ulang aplikasi.
+
+[theme]
+# Hanya mode terang.
+base = "light"
+font = "Plus Jakarta Sans:https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+baseRadius = "large"
+showWidgetBorder = true
+
+primaryColor = "#6D4AE8"              # ungu utama (tombol, link, menu aktif)
+backgroundColor = "#F5F3FF"           # latar halaman: lavender muda
+secondaryBackgroundColor = "#FFFFFF"  # latar kotak input, expander, dll.
+textColor = "#1F1A33"
+borderColor = "#E6E1F7"
+
+[theme.sidebar]
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F5F3FF"
+
+[client]
+# Sembunyikan menu pengaturan (termasuk pilihan tema gelap) dari pengunjung.
+toolbarMode = "minimal"

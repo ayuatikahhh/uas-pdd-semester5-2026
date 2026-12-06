@@ -1,0 +1,27 @@
+{
+    "model": "Logistic Regression",
+    "dataset": "Main",
+    "text_column": "text_with_symbol",
+    "params": {
+        "C": 30,
+        "max_features": null,
+        "token": "kata + tanda baca"
+    },
+    "cv_f1_score": 0.7427626693714589,
+    "accuracy": 0.7927807486631016,
+    "precision": 0.7706734867860188,
+    "recall": 0.7203187250996016,
+    "f1_score": 0.7446457990115322,
+    "confusion_matrix": [
+        [
+            1468,
+            269
+        ],
+        [
+            351,
+            904
+        ]
+    ],
+    "training_size": 11968,
+    "testing_size": 2992
+}

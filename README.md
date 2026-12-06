@@ -17,8 +17,8 @@ Proyek ini disusun untuk memenuhi Ujian Akhir Semester mata kuliah **Praktikum P
 
 ## Fitur
 
-- **Cek Judul**: memprediksi apakah sebuah judul berita termasuk clickbait, disertai tingkat keyakinan model.
-- **Analisis Topik**: menampilkan hasil pengelompokan judul berita beserta proporsi clickbait pada setiap topik.
+- **Cek Judul**: cukup ketik judul sekali, dua model langsung bekerja: model klasifikasi menentukan clickbait atau bukan (disertai tingkat keyakinan dan kata yang paling berpengaruh), dan model clustering menentukan topik beritanya beserta persentase clickbait di topik itu.
+- **Analisis Topik**: menampilkan 9 topik hasil K-Means beserta proporsi clickbait, contoh judul, dan peta topik. Topik judul yang terakhir dicek di Cek Judul otomatis disorot.
 - **Tentang Model**: menyajikan perbandingan performa model dan metrik evaluasi.
 
 ## Dataset
@@ -60,3 +60,4 @@ streamlit run app/app.py
 
 - [Panduan Kontribusi](docs/PANDUAN.md): persiapan lingkungan kerja dan alur kerja Git
 - [Rancangan Proyek](docs/RANCANGAN.md): arsitektur, pembagian tugas, dan jadwal
+- [Catatan Kontribusi](docs/KONTRIBUSI.md): siapa mengerjakan apa, beserta Pull Request-nya
