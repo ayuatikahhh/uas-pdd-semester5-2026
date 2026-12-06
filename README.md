@@ -4,7 +4,7 @@ Aplikasi web berbasis machine learning untuk mengklasifikasikan judul berita ber
 
 Proyek ini disusun untuk memenuhi Ujian Akhir Semester mata kuliah **Praktikum Penambangan Data (SVPL261503)**, Program Studi D4 Teknologi Rekayasa Perangkat Lunak, Sekolah Vokasi, Universitas Gadjah Mada, Tahun Akademik 2026/2027.
 
-**Demo aplikasi:** _menyusul_
+**Demo aplikasi:** https://cek-clickbait.streamlit.app
 
 ## Tim Pengembang
 
